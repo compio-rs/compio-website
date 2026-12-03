@@ -1,9 +1,9 @@
 // Server side plugin to transform markdown files into HTML code exported as string
 
-import { writeFile } from 'node:fs/promises'
 import { relative } from 'node:path'
 import { normalizePath, type Plugin } from 'vite'
 import { render } from './render'
+import { renderContributors } from './render-contributors'
 import { appShell, siteImage, socialMetadata } from './social-metadata'
 
 const definePlugin = <A>(p: Plugin<A>) => p
@@ -44,8 +44,6 @@ export function markdownToHtml(site: string) {
         if (index?.type !== 'asset') return
         const source = String(index.source)
         const shell = appShell(source)
-        const template = process.env.SITE_HTML_TEMPLATE
-        if (template) await writeFile(template, source)
         const image = siteImage(site)
         const page = (path: string, title?: string) =>
           shell(
@@ -68,6 +66,19 @@ export function markdownToHtml(site: string) {
           fileName: 'docs.html',
           source: page('/docs/preface', docs.get('/docs/preface')),
         })
+        const snapshot = process.env.CONTRIBUTOR_SNAPSHOT
+        if (snapshot) {
+          this.addWatchFile(snapshot)
+          await renderContributors(
+            root,
+            snapshot,
+            site,
+            shell,
+            (fileName, source) => {
+              this.emitFile({ type: 'asset', fileName, source })
+            },
+          )
+        }
       },
     },
   })

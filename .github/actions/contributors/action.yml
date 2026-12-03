@@ -1,12 +1,9 @@
-name: Build contributor profiles
-description: Collect public activity and build static profiles for compio.rs.
+name: Build the Compio site
+description: Collect public contributor activity and build the site with Vite.
 inputs:
   token:
     description: GitHub API token for public repository data.
     required: true
-  site-url:
-    description: Origin used for contributor share links and images.
-    default: https://compio.rs
 runs:
   using: composite
   steps:
@@ -18,7 +15,6 @@ runs:
     - shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
-        SITE_URL: ${{ inputs.site-url }}
-      run: |
-        node scripts/collect-contributors.ts "$RUNNER_TEMP/contributors.json"
-        node scripts/render-contributors.ts "$RUNNER_TEMP/contributors.json" dist/contributors "$SITE_URL" --template "$RUNNER_TEMP/compio-index.html"
+      run: node scripts/collect-contributors.ts "$RUNNER_TEMP/contributors.json"
+    - shell: bash
+      run: CONTRIBUTOR_SNAPSHOT="$RUNNER_TEMP/contributors.json" pnpm build

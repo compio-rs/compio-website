@@ -23,12 +23,9 @@ jobs:
           version: 10
       - name: Install Dependencies
         run: pnpm install
-      - name: Build
-        run: SITE_HTML_TEMPLATE="$RUNNER_TEMP/compio-index.html" pnpm build
       - uses: ./.github/actions/contributors
         with:
           token: ${{ github.token }}
-          site-url: ${{ env.SITE_URL }}
       - name: Deploy
         id: deploy
         uses: cloudflare/wrangler-action@v3
@@ -54,7 +51,8 @@ jobs:
             echo "::error::Wrangler reported an unexpected preview URL: $url."
             exit 1
           fi
-          if ! curl --fail --silent --show-error --location --retry 2 --max-time 10 "${url%/}/contributors/" -o /dev/null; then
+          # A new workers.dev route can return 404 before it is active.
+          if ! curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 10 "${url%/}/contributors/" -o /dev/null; then
             echo "::error::The uploaded Worker preview is not reachable at $url."
             exit 1
           fi

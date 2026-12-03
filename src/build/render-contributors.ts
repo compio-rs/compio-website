@@ -4,23 +4,17 @@ import {
   mkdir,
   mkdtemp,
   readFile,
-  rename,
   rm,
   writeFile,
 } from 'node:fs/promises'
-import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parseArgs, promisify } from 'node:util'
-import {
-  appShell,
-  siteImage,
-  socialMetadata,
-} from '../src/build/social-metadata.ts'
-import type { Collection, Profile } from '../src/util/contributor.ts'
-import size from './contributor-card-size.json' with { type: 'json' }
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+import size from '../../scripts/contributor-card-size.json'
+import type { Collection, Profile } from '../util/contributor'
+import { type appShell, siteImage, socialMetadata } from './social-metadata'
 
 const run = promisify(execFile)
-const root = fileURLToPath(new URL('../', import.meta.url))
 const { width, thumbnailWidth, ratioWidth, ratioHeight } = size
 const height = Math.round((width * ratioHeight) / ratioWidth)
 const number = new Intl.NumberFormat('en')
@@ -29,7 +23,7 @@ type Snapshot = Pick<Collection, 'date' | 'repositories'> & {
 }
 
 function profileMetadata(site: string, { name, login, card }: Profile) {
-  const url = `${site}/contributors/${login.toLowerCase()}/`
+  const url = new URL(`/contributors/${login.toLowerCase()}/`, site).href
   return socialMetadata({
     url,
     type: 'profile',
@@ -90,16 +84,34 @@ async function prepareAvatar(address: string, dir: string) {
 const json = (value: unknown) => `${JSON.stringify(value)}\n`
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
+export async function renderContributors(
+  root: string,
+  snapshotFile: string,
+  site: string,
+  shell: ReturnType<typeof appShell>,
+  emit: (fileName: string, source: string | Uint8Array) => void,
+) {
+  const snapshot: Snapshot = JSON.parse(await readFile(snapshotFile, 'utf8'))
+  const work = await mkdtemp(join(tmpdir(), 'compio-contributors-'))
+  try {
+    await render(root, snapshot, work, site, shell, (fileName, source) => {
+      emit(`contributors/${fileName}`, source)
+    })
+  } finally {
+    await rm(work, { recursive: true, force: true })
+  }
+}
+
 async function render(
+  root: string,
   snapshot: Snapshot,
   work: string,
-  output: string,
   site: string,
-  shell?: ReturnType<typeof appShell>,
+  shell: ReturnType<typeof appShell>,
+  emit: (fileName: string, source: string | Uint8Array) => void,
 ) {
   const fonts = join(root, 'assets', 'fonts')
   const profiles = join(work, 'profiles')
-  await mkdir(output)
   await mkdir(profiles)
   await copyFile(
     join(root, 'assets', 'colored-with-text.svg'),
@@ -141,9 +153,7 @@ async function render(
         const name =
           (profile.name || login).trim().replace(/\s+/g, ' ') || login
         const key = login.toLowerCase()
-        const folder = join(output, key)
         const input = join(profiles, key)
-        await mkdir(folder)
         await mkdir(input)
         if (avatar) await prepareAvatar(avatar, input)
         await writeFile(
@@ -175,25 +185,25 @@ async function render(
           layout,
           join(input, 'card-{p}.png'),
         ])
-        const front = join(folder, 'card.png')
-        await rename(join(input, 'card-1.png'), front)
-        await rename(join(input, 'card-2.png'), join(folder, 'card-back.png'))
-        await rename(
-          join(input, 'card-3.png'),
-          join(folder, 'card-artwork.png'),
-        )
-        await rename(
-          join(input, 'card-4.png'),
-          join(folder, 'card-back-artwork.png'),
-        )
+        const front = join(input, 'card-1.png')
+        const thumbnail = join(input, 'card-thumb.webp')
         await run('convert', [
           front,
           '-resize',
           String(thumbnailWidth),
           '-quality',
           '88',
-          join(folder, 'card-thumb.webp'),
+          thumbnail,
         ])
+        const artwork = [
+          ['card.png', front],
+          ['card-back.png', join(input, 'card-2.png')],
+          ['card-artwork.png', join(input, 'card-3.png')],
+          ['card-back-artwork.png', join(input, 'card-4.png')],
+          ['card-thumb.webp', thumbnail],
+        ]
+        for (const [fileName, path] of artwork)
+          emit(`${key}/${fileName}`, await readFile(path))
         events.sort(
           (a, b) =>
             Date.parse(b.date) - Date.parse(a.date) ||
@@ -201,12 +211,8 @@ async function render(
             compare(b.url, a.url),
         )
         const record = { ...profile, name }
-        await writeFile(join(folder, 'profile.json'), json(record))
-        if (shell)
-          await writeFile(
-            join(folder, 'index.html'),
-            shell(profileMetadata(site, record)),
-          )
+        emit(`${key}/profile.json`, json(record))
+        emit(`${key}/index.html`, shell(profileMetadata(site, record)))
         people[index] = { name, login, card }
       }
     },
@@ -219,82 +225,32 @@ async function render(
     repositories: snapshot.repositories,
     people,
   }
-  await writeFile(join(output, 'collection.json'), json(collection))
-  if (shell) {
-    const featured = people.reduce<Collection['people'][number] | undefined>(
-      (best, person) =>
-        !best || person.card.pullRequests > best.card.pullRequests
-          ? person
-          : best,
-      undefined,
-    )
-    await writeFile(
-      join(output, 'index.html'),
-      shell(
-        socialMetadata({
-          url: `${site}/contributors/`,
-          title: 'Contributors | Compio',
-          description: 'Meet the people who build the Compio ecosystem.',
-          image: featured
-            ? {
-                url: `${site}/contributors/${featured.login.toLowerCase()}/card.png`,
-                alt: `Compio contributor card for ${featured.name}`,
-                width,
-                height,
-              }
-            : siteImage(site),
-        }),
-      ),
-    )
-  }
-}
-
-const {
-  positionals: [input, destination, site, ...extra],
-  values: { template },
-} = parseArgs({
-  allowPositionals: true,
-  options: { template: { type: 'string' } },
-})
-if (!input || !destination || !site || extra.length) {
-  throw new Error(
-    'Usage: node scripts/render-contributors.ts <snapshot> <output-directory> <site-url> [--template <index.html>]',
+  emit('collection.json', json(collection))
+  const featured = people.reduce<Collection['people'][number] | undefined>(
+    (best, person) =>
+      !best || person.card.pullRequests > best.card.pullRequests
+        ? person
+        : best,
+    undefined,
   )
-}
-const url = new URL(site)
-if (
-  !['http:', 'https:'].includes(url.protocol) ||
-  url.search ||
-  url.hash ||
-  url.username ||
-  url.password
-) {
-  throw new Error(
-    'Expected an absolute HTTP(S) site URL with no credentials, query, or fragment',
+  const url = new URL('/contributors/', site)
+  emit(
+    'index.html',
+    shell(
+      socialMetadata({
+        url: url.href,
+        title: 'Contributors | Compio',
+        description: 'Meet the people who build the Compio ecosystem.',
+        image: featured
+          ? {
+              url: new URL(`${featured.login.toLowerCase()}/card.png`, url)
+                .href,
+              alt: `Compio contributor card for ${featured.name}`,
+              width,
+              height,
+            }
+          : siteImage(site),
+      }),
+    ),
   )
-}
-const output = resolve(destination)
-const snapshot: Snapshot = JSON.parse(await readFile(input, 'utf8'))
-const shell = template ? appShell(await readFile(template, 'utf8')) : undefined
-await mkdir(dirname(output), { recursive: true })
-const work = await mkdtemp(join(dirname(output), `.${basename(output)}-`))
-try {
-  const rendered = join(work, 'rendered')
-  await render(snapshot, work, rendered, url.href.replace(/\/+$/, ''), shell)
-  const backup = join(work, 'previous')
-  const hadPrevious = await rename(output, backup).then(
-    () => true,
-    error => {
-      if (error.code === 'ENOENT') return false
-      throw error
-    },
-  )
-  try {
-    await rename(rendered, output)
-  } catch (error) {
-    if (hadPrevious) await rename(backup, output)
-    throw error
-  }
-} finally {
-  await rm(work, { recursive: true, force: true })
 }

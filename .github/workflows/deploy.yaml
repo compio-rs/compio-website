@@ -30,8 +30,6 @@ jobs:
           version: 10
       - name: Install Dependencies
         run: pnpm install
-      - name: Build
-        run: SITE_HTML_TEMPLATE="$RUNNER_TEMP/compio-index.html" pnpm build
       - uses: ./.github/actions/contributors
         with:
           token: ${{ github.token }}

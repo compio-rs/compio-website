@@ -9,6 +9,7 @@ import {
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 
 import type {
@@ -103,13 +104,17 @@ async function requestJson<T>(
   timeout: number,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    signal: AbortSignal.timeout(timeout),
-  })
-  if (!response.ok)
-    throw new Error(`${url}: HTTP ${response.status} ${response.statusText}`)
-  return (await response.json()) as T
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(timeout),
+    })
+    if (response.ok) return (await response.json()) as T
+    if (attempt === 2 || ![502, 503, 504].includes(response.status))
+      throw new Error(`${url}: HTTP ${response.status} ${response.statusText}`)
+    await response.body?.cancel()
+    await delay(1000 * 2 ** attempt)
+  }
 }
 
 async function graphql<T>(query: string, variables: object): Promise<T> {
@@ -143,6 +148,8 @@ async function* nodes<T>(
   fields: string,
   page?: Connection<T>,
 ): AsyncGenerator<T> {
+  // Pull requests include nested commits and reviews, so keep their pages smaller.
+  const pageSize = field === 'pullRequests' ? 20 : 50
   let query: string | undefined
   let seen: Set<string> | undefined
   let after: string | null = null
@@ -150,7 +157,7 @@ async function* nodes<T>(
     if (!page) {
       query ??= `query($id: ID!, $after: String) {
         node(id: $id) { ... on ${nodeType} {
-          page: ${field}(first: 50, after: $after) ${pageFields(fields)}
+          page: ${field}(first: ${pageSize}, after: $after) ${pageFields(fields)}
         } }
       }`
       page = (

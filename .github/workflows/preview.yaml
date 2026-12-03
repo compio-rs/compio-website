@@ -39,9 +39,31 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           command: versions upload --preview-alias pr-${{ github.event.pull_request.number }}
+      - name: Resolve preview URL
+        id: preview
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          WRANGLER_OUTPUT: ${{ steps.deploy.outputs.command-output }}
+        run: |
+          url=$(sed -nE 's/^Version Preview (Alias )?URL: (https:\/\/[[:alnum:].-]+\.workers\.dev)\/?[[:space:]]*$/\2/p' <<< "$WRANGLER_OUTPUT" | tail -n 1)
+          url=${url:-$DEPLOYMENT_URL}
+          if [[ -z "$url" ]]; then
+            version=$(sed -nE 's/^Worker Version ID: ([[:xdigit:]]{8})-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}[[:space:]]*$/\1/p' <<< "$WRANGLER_OUTPUT")
+            if [[ ! "$version" =~ ^[[:xdigit:]]{8}$ ]]; then
+              echo "::error::Wrangler did not report a preview URL or a valid Worker version ID."
+              exit 1
+            fi
+            url="https://${version,,}-${SITE_URL#https://pr-$PR_NUMBER-}"
+          fi
+          if ! curl --fail --silent --show-error --location --retry 2 --max-time 10 "${url%/}/contributors/" -o /dev/null; then
+            echo "::error::The uploaded Worker preview is not reachable at $url."
+            exit 1
+          fi
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
       - name: Comment PR
         uses: thollander/actions-comment-pull-request@v3
         with:
           comment-tag: preview-deployed
           message: |
-            **Preview ready:** ${{ steps.deploy.outputs.deployment-url }}
+            **Preview ready:** ${{ steps.preview.outputs.url }}

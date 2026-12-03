@@ -3,28 +3,44 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: compio-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     name: Deploy
     permissions:
+      contents: read
+      discussions: read
+      issues: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: pnpm/action-setup@v4
         with:
           version: 10
       - name: Install Dependencies
         run: pnpm install
       - name: Build
-        run: pnpm build
+        run: SITE_HTML_TEMPLATE="$RUNNER_TEMP/compio-index.html" pnpm build
+      - uses: ./.github/actions/contributors
+        with:
+          token: ${{ github.token }}
       - name: Deploy
         id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           packageManager: pnpm
-          wranglerVersion: 4.65.0
+          wranglerVersion: 4.170.0
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}

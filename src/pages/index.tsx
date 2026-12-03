@@ -26,7 +26,7 @@ export default function Index() {
             'bg-blue-50/70 text-neutral-700 font-[900] leading-tight',
           )}
         >
-          Async IO, <span className='text-blue-600'>Completed</span>
+          Async IO, <span className='text-blue-700'>Completed</span>
         </motion.h1>
         <motion.p
           variants={fadeInItem}
@@ -39,7 +39,7 @@ export default function Index() {
           <LinkButton
             className='bg-neutral-700 text-white'
             to={'https://docs.rs/compio'}
-          // right={<Icon icon='solar:arrow-right-linear' />}
+            // right={<Icon icon='solar:arrow-right-linear' />}
           >
             API Reference
           </LinkButton>

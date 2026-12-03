@@ -1,0 +1,153 @@
+{
+  "repositories": {
+    "compio": {
+      "compio": ["compio", "src"],
+      "compio-actor": ["compio-actor"],
+      "compio-buf": ["compio-buf", "compio/src/buf", "src/buf"],
+      "compio-dispatcher": ["compio-dispatcher"],
+      "compio-driver": [
+        "compio-driver",
+        "compio/src/driver",
+        "src/driver",
+        "compio/src/op.rs",
+        "src/op.rs"
+      ],
+      "compio-fs": ["compio-fs", "compio/src/fs", "src/fs"],
+      "compio-io": ["compio-io"],
+      "compio-log": ["compio-log"],
+      "compio-macros": ["compio-macros"],
+      "compio-net": ["compio-net", "compio/src/net", "src/net"],
+      "compio-process": ["compio-process"],
+      "compio-quic": ["compio-quic"],
+      "compio-runtime": [
+        "compio-runtime",
+        "compio/src/task",
+        "src/task",
+        "compio/src/key.rs",
+        "src/key.rs",
+        "compio/src/time.rs",
+        "src/time.rs"
+      ],
+      "compio-executor": ["compio-executor"],
+      "compio-signal": ["compio-signal", "compio/src/signal", "src/signal"],
+      "compio-term": ["compio-term"],
+      "compio-tls": ["compio-tls", "compio-native-tls"],
+      "compio-ws": ["compio-ws"],
+      "compio-compat": ["compio-compat"]
+    },
+    "compio-py": {
+      "compio-py": ["compio-py"],
+      "compio-py-dynamic-openssl": ["compio-py-dynamic-openssl"]
+    },
+    "winio": {
+      "winio": ["winio", "src"],
+      "winio-primitive": [
+        "winio-primitive",
+        "winio/src/ui/drawing.rs",
+        "src/ui/drawing.rs",
+        "winio/src/ui/monitor.rs",
+        "src/ui/monitor.rs"
+      ],
+      "winio-callback": [
+        "winio-callback",
+        "winio/src/ui/callback.rs",
+        "src/ui/callback.rs"
+      ],
+      "winio-layout": [
+        "winio-layout",
+        "winio/src/elm/layout",
+        "src/elm/layout"
+      ],
+      "winio-handle": [
+        "winio-handle",
+        "winio/src/ui/window_handle.rs",
+        "src/ui/window_handle.rs"
+      ],
+      "winio-elm": [
+        "winio-elm",
+        "winio/src/elm/channel.rs",
+        "src/elm/channel.rs",
+        "winio/src/elm/child.rs",
+        "src/elm/child.rs"
+      ],
+      "winio-pollable": ["winio-pollable"],
+      "winio-ui-windows-common": [
+        "winio-ui-windows-common",
+        "winio/src/ui/windows/accent.rs",
+        "winio/src/ui/windows/monitor.rs",
+        "winio-ui-win32/src/ui/accent.rs",
+        "winio-ui-win32/src/ui/monitor.rs",
+        "winio-ui-winui/src/ui/accent.rs"
+      ],
+      "winio-ui-win32": [
+        "winio-ui-win32",
+        "winio/src/ui/windows",
+        "src/ui/windows",
+        "winio/src/runtime/windows.rs",
+        "src/runtime/windows.rs"
+      ],
+      "winio-ui-winui": ["winio-ui-winui"],
+      "winio-ui-gtk": [
+        "winio-ui-gtk",
+        "winio/src/ui/gtk",
+        "src/ui/gtk",
+        "winio/src/runtime/gtk.rs",
+        "src/runtime/gtk.rs"
+      ],
+      "winio-ui-qt": [
+        "winio-ui-qt",
+        "winio/src/ui/qt",
+        "src/ui/qt",
+        "winio/src/runtime/qt.rs",
+        "src/runtime/qt.rs",
+        "winio/src/runtime/qt.cpp",
+        "src/runtime/qt.cpp",
+        "winio/src/runtime/qt.hpp",
+        "src/runtime/qt.hpp"
+      ],
+      "winio-ui-app-kit": [
+        "winio-ui-app-kit",
+        "winio/src/ui/mac",
+        "src/ui/mac",
+        "winio/src/runtime/mac.rs",
+        "src/runtime/mac.rs"
+      ],
+      "winio-ui-android": ["winio-ui-android"],
+      "winio-ui-ui-kit": ["winio-ui-ui-kit"],
+      "winio-ui-apple-common": ["winio-ui-apple-common"],
+      "winio-ui-stub": ["winio-ui-stub", "winio/src/stub"],
+      "winio-wgpu": ["winio-wgpu"],
+      "winio-layer-shell": ["winio-layer-shell"]
+    },
+    "cyper": {
+      "cyper-core": ["cyper-core", "compio-http", "cyper-util"],
+      "cyper": [
+        "cyper",
+        "compio-http-client",
+        "cyper-client",
+        "cyper-core/src/backend.rs",
+        "cyper-core/src/connector.rs"
+      ],
+      "cyper-axum": ["cyper-axum"],
+      "cyper-hickory": ["cyper-hickory"]
+    },
+    "see": { "see": ["."] },
+    "thin-cell": { "thin-cell": ["."] },
+    "synchrony": { "synchrony": ["."] },
+    "compio-ktls": { "compio-ktls": ["."] },
+    "winui3-rs": {
+      "winio-winui3": ["winui3"],
+      "winio-windows-subset": ["windows-subset"],
+      "winio-webview2": ["webview2"]
+    },
+    "send_wrapper": { "compio-send-wrapper": ["."] }
+  },
+  "imported_history": {
+    "compio-website": "2db369f1720689ac0267337f80a5c60fadbe4235"
+  },
+  "migrations": {
+    "compio-actor": ["compio", "compio-actor"],
+    "compio-compat": ["compio", "compio-compat"],
+    "webview2-rs": ["winui3-rs", "winio-webview2"]
+  }
+}

@@ -21,14 +21,12 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
 
-    "types": [
-      "./src/vite.d.ts"
-    ],
+    "types": ["./src/vite.d.ts"],
 
     "paths": {
       "@/*": ["src/*"],
-      "content/*": ["content/*"],
+      "content/*": ["content/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "scripts"]
 }

@@ -1,30 +1,38 @@
 {
   description = "compio.rs flake";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
-  };
+  inputs.nixpkgs.url = "nixpkgs";
 
-  outputs = {
-    self,
-    nixpkgs,
-    flake-utils,
-  }:
-    flake-utils.lib.eachDefaultSystem (
-      system: let
-        pkgs = import nixpkgs {inherit system;};
-      in {
-        devShells = with pkgs; {
-          default = mkShell.override {stdenv = stdenvNoLibs;} {
-            packages = [
-              biome
-              nodejs
-              nodePackages.typescript
-              nodePackages.pnpm
-            ];
-          };
-        };
-      }
-    );
+  outputs =
+    { nixpkgs, ... }:
+    {
+      devShells =
+        nixpkgs.lib.genAttrs
+          [
+            "aarch64-darwin"
+            "aarch64-linux"
+            "x86_64-linux"
+          ]
+          (
+            system:
+            let
+              pkgs = import nixpkgs { inherit system; };
+            in
+            with pkgs;
+            {
+              default = mkShell.override { stdenv = stdenvNoLibs; } {
+                packages = [
+                  wrangler
+                  biome
+                  nodejs_24
+                  typescript
+                  typescript-language-server
+                  pnpm
+                  typst
+                  imagemagick
+                ];
+              };
+            }
+          );
+    };
 }

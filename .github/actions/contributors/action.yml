@@ -1,0 +1,24 @@
+name: Build contributor profiles
+description: Collect public activity and build static profiles for compio.rs.
+inputs:
+  token:
+    description: GitHub API token for public repository data.
+    required: true
+  site-url:
+    description: Origin used for contributor share links and images.
+    default: https://compio.rs
+runs:
+  using: composite
+  steps:
+    - uses: typst-community/setup-typst@v4
+      with:
+        typst-version: 0.15.1
+    - shell: bash
+      run: sudo apt-get update -qq && sudo apt-get install -y imagemagick fonts-noto-cjk
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        SITE_URL: ${{ inputs.site-url }}
+      run: |
+        node scripts/collect-contributors.ts "$RUNNER_TEMP/contributors.json"
+        node scripts/render-contributors.ts "$RUNNER_TEMP/contributors.json" dist/contributors "$SITE_URL" --template "$RUNNER_TEMP/compio-index.html"

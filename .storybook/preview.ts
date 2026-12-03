@@ -1,4 +1,3 @@
-import '@fontsource-variable/dm-sans/opsz.css'
 import type { Preview } from '@storybook/react'
 import { withRouter } from 'storybook-addon-remix-react-router'
 import '../src/index.css'

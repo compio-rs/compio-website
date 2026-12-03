@@ -7,7 +7,11 @@ function Triage({
   section,
   level,
   className,
-}: { section: Section; level: number; className?: string }) {
+}: {
+  section: Section
+  level: number
+  className?: string
+}) {
   if (isPage(section)) {
     return <Item level={level + 1} page={section} />
   }
@@ -31,7 +35,12 @@ function Sect({
   title,
   level,
   className,
-}: { sections: Section[]; title?: Page; level: number; className?: string }) {
+}: {
+  sections: Section[]
+  title?: Page
+  level: number
+  className?: string
+}) {
   return (
     <>
       {title && <Item level={level} page={title} />}
@@ -53,7 +62,11 @@ function Item({
   page: [name, path],
   level,
   className: clsName,
-}: { page: Page; className?: string; level: number }) {
+}: {
+  page: Page
+  className?: string
+  level: number
+}) {
   const className = cx(
     clsName,
     'block py-1 leading-6',

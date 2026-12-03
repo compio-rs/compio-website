@@ -18,7 +18,6 @@ export default function Markdown({
           'markdown-body',
           className,
         )}
-        /* biome-ignore lint/security/noDangerouslySetInnerHtml: Trusted content */
         dangerouslySetInnerHTML={{ __html: content.html }}
         {...rest}
       />

@@ -7,7 +7,7 @@ import { markdownToHtml } from './src/build/vite-plugin'
 export default defineConfig({
   plugins: [
     vitePluginFaviconsInject('assets/colored-bold.svg') as unknown as Plugin,
-    markdownToHtml(),
+    markdownToHtml(process.env.SITE_URL ?? 'https://compio.rs'),
     react(),
   ],
   resolve: {

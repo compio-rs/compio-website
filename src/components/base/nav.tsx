@@ -1,34 +1,35 @@
-import logo from '@/../assets/colored-with-text.svg'
 import { Icon } from '@iconify/react'
 import cx from 'classix'
 import { Link, NavLink } from 'react-router-dom'
+import logo from '@/../assets/colored-with-text.svg'
+
+const active = ({ isActive }: { isActive: boolean }) =>
+  cx(isActive && '!text-blue-900', 'sm:mr-4')
 
 export default function Nav() {
   return (
     <nav
       aria-label='Primary navigation'
       className={cx(
-        'py-4 px-8 sticky top-0 z-30 backdrop-blur-xl',
+        'px-3 py-3 sm:px-8 sm:py-4 sticky top-0 z-30 backdrop-blur-xl',
         'bg-white/80 border-b border-neutral-200/70',
       )}
     >
-      <div className='flex items-center justify-between w-full max-w-screen-2xl mx-auto'>
-        <Link to='/' aria-label='Compio home'>
-          <img src={logo} alt='Compio' className='w-20 sm:w-28' />
+      <div className='flex w-full max-w-screen-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2 mx-auto'>
+        <Link to='/' aria-label='Compio home' className='shrink-0'>
+          <img src={logo} alt='Compio' className='w-16 sm:w-28' />
         </Link>
         <div
           className={cx(
-            'flex items-center gap-4 font-semibold text-neutral-600',
+            'flex flex-wrap items-center gap-2 text-sm font-semibold text-neutral-600 sm:gap-4 sm:text-base',
             '*:transition-colors hover:*:text-neutral-900',
           )}
         >
-          <NavLink
-            to='/docs'
-            className={({ isActive }) =>
-              cx(isActive && '!text-blue-900', 'mr-4')
-            }
-          >
+          <NavLink to='/docs' className={active}>
             Docs
+          </NavLink>
+          <NavLink to='/contributors' className={active}>
+            Contributors
           </NavLink>
           <Link
             to='https://github.com/compio-rs/compio'

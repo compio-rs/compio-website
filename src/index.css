@@ -10,6 +10,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@property --card-shadow-yaw {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 @layer base {
   :root {
     @apply bg-white;

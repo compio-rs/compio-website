@@ -21,7 +21,7 @@ const month = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 })
 
-const { width: cardWidth, ratioWidth, ratioHeight } = size
+const { width: cardWidth, ratioWidth, ratioHeight, view } = size
 const cardHeight = Math.round((cardWidth * ratioHeight) / ratioWidth)
 const cardAspectRatio = `${ratioWidth} / ${ratioHeight}`
 
@@ -37,8 +37,68 @@ const shuffleMotion: MotionProps = {
 
 const layers = 'pointer-events-none absolute inset-0'
 const threeD = cx(layers, '[transform-style:preserve-3d]')
-const rimRadius = 'rounded-[clamp(7px,1.5vw,19px)]'
-const rimSlices = [-2.5, -1.25, 0, 1.25, 2.5]
+const tiltTiming =
+  'motion-safe:duration-[180ms] motion-safe:ease-out group-data-[dragging=true]/card:transition-none'
+const cardTilt = cx(
+  threeD,
+  '[--rest-pitch:0deg] [--rest-yaw:0deg] md:[--rest-pitch:var(--card-view-pitch)] md:[--rest-yaw:var(--card-view-yaw)]',
+  'motion-safe:[--light-pitch:var(--tilt-x,var(--rest-pitch))] motion-safe:[--card-yaw:calc(var(--tilt-y,var(--rest-yaw))_+_var(--turn)_+_var(--drag-angle,0deg))]',
+  'motion-safe:[transform:rotateX(var(--tilt-x,var(--rest-pitch)))_rotateY(var(--tilt-y,var(--rest-yaw)))]',
+  'md:motion-safe:[transform:rotateX(var(--tilt-x,var(--rest-pitch)))_rotateY(var(--tilt-y,var(--rest-yaw)))_rotateZ(var(--card-view-roll))]',
+  'motion-safe:transition-transform',
+  tiltTiming,
+)
+const cardTurn =
+  '[transform:rotateY(var(--turn))] motion-safe:[transform:rotateY(calc(var(--turn)_+_var(--drag-angle,0deg)))] motion-safe:transition-[transform,--card-shadow-yaw] motion-safe:duration-[560ms] motion-safe:ease-[cubic-bezier(.24,.73,.28,1)] group-data-[dragging=true]/card:transition-none'
+const rim =
+  'pointer-events-none absolute from-neutral-300 via-neutral-200 to-neutral-300 [backface-visibility:hidden]'
+const rimAcrossDepth = cx(
+  rim,
+  'h-[calc(2*var(--card-half-depth))] bg-gradient-to-b',
+)
+const horizontalRim = cx(
+  rimAcrossDepth,
+  'inset-x-[calc(var(--card-radius)_-_.25px)]',
+)
+const faceShadow = cx(
+  layers,
+  'rounded-[var(--card-radius)]',
+  'motion-safe:[--card-shadow-yaw:var(--card-yaw)]',
+  '[--shadow-depth:sin(var(--card-shadow-yaw))]',
+  // The top and bottom are clear by 45 degrees. No edge casts a shadow past 70 degrees.
+  '[--ambient-shadow:max(0,calc(1_-_hypot(var(--shadow-depth),sin(var(--light-pitch,0deg)))/sin(45deg)))]',
+  '[--side-shadow-fade:max(0,calc((abs(cos(var(--card-shadow-yaw)))_-_cos(70deg))/(1_-_cos(70deg))))]',
+  // Positive yaw moves the right edge away. Only the receding edge gains shadow.
+  '[--shadow-left:calc(max(0,-1*var(--shadow-depth))*var(--side-shadow-fade))] [--shadow-right:calc(max(0,var(--shadow-depth))*var(--side-shadow-fade))]',
+  'shadow-[0_0_12px_-5px_rgb(15_23_42/calc(.28*var(--ambient-shadow)*var(--ambient-shadow))),0_0_4px_-1px_rgb(15_23_42/calc(.17*var(--ambient-shadow)*var(--ambient-shadow)))]',
+  'before:absolute before:inset-x-[-14px] before:inset-y-[var(--card-radius)]',
+  'before:[background:linear-gradient(to_left,rgb(15_23_42/calc(.5*var(--shadow-left))),rgb(15_23_42/calc(.12*var(--shadow-left)))_60%,transparent)_left/14px_100%_no-repeat,linear-gradient(to_right,rgb(15_23_42/calc(.5*var(--shadow-right))),rgb(15_23_42/calc(.12*var(--shadow-right)))_60%,transparent)_right/14px_100%_no-repeat]',
+  'before:[mask-image:linear-gradient(transparent,black_14px,black_calc(100%_-_14px),transparent)]',
+)
+const verticalRim = cx(
+  rim,
+  'inset-y-[calc(var(--card-radius)_-_.25px)] w-[calc(2*var(--card-half-depth))] bg-gradient-to-r',
+)
+
+// Four chords per corner follow the face radius. Overlap the ends to hide seams.
+const cornerSegments = 4
+const cornerStep = Math.PI / (2 * cornerSegments)
+const chordCenter = Math.cos(cornerStep / 2)
+const chordWidth = `calc(var(--card-radius) * ${2 * Math.sin(cornerStep / 2)} + .5px)`
+const cornerRim = Array.from({ length: 4 * cornerSegments }, (_, segment) => {
+  const angle = (segment + 0.5) * cornerStep
+  const offset = (direction: number) => {
+    const inset = `var(--card-radius) * ${1 - Math.abs(direction) * chordCenter}`
+    return direction > 0 ? `calc(100% - ${inset})` : `calc(${inset})`
+  }
+  return {
+    left: offset(Math.cos(angle)),
+    top: offset(Math.sin(angle)),
+    width: chordWidth,
+    transform: `translate(-50%, -50%) rotateZ(${angle + Math.PI / 2}rad) rotateX(90deg)`,
+  }
+})
+
 const reflectionStrength = 0.6
 
 const foil = cx(
@@ -53,12 +113,11 @@ const foil = cx(
 )
 const face = cx(
   layers,
-  rimRadius,
-  'overflow-hidden bg-neutral-100 bg-contributor-card shadow-[0_10px_22px_-11px_rgba(15,23,42,.28),0_2px_5px_-2px_rgba(15,23,42,.17)] [backface-visibility:hidden]',
+  'overflow-hidden rounded-[var(--card-radius)] bg-neutral-100 bg-contributor-card [backface-visibility:hidden]',
   'group-focus-visible/card:ring-2 group-focus-visible/card:ring-blue-500 group-focus-visible/card:ring-offset-2',
   'dark:group-focus-visible/card:ring-blue-400 dark:group-focus-visible/card:ring-offset-night-page',
-  'motion-safe:[--light-pitch:var(--tilt-x,var(--rest-pitch))] motion-safe:[--light-yaw:calc(var(--tilt-y,var(--rest-yaw))_+_var(--turn)_+_var(--drag-angle,0deg)_+_var(--face-yaw,0deg))]',
-  'after:absolute after:inset-[5px] after:rounded-[calc(clamp(7px,1.5vw,19px)_-_5px)] after:p-px after:bg-[linear-gradient(var(--rim-light-angle,125deg),white_5%,theme(colors.white/85%)_20%,theme(colors.neutral.500/24%)_48%,theme(colors.neutral.500/15%)_66%,white_95%)]',
+  'motion-safe:[--light-yaw:calc(var(--card-yaw)_+_var(--face-yaw,0deg))]',
+  'after:absolute after:inset-[5px] after:rounded-[calc(var(--card-radius)_-_5px)] after:p-px after:bg-[linear-gradient(var(--rim-light-angle,125deg),white_5%,theme(colors.white/85%)_20%,theme(colors.neutral.500/24%)_48%,theme(colors.neutral.500/15%)_66%,white_95%)]',
   'after:[mask-image:linear-gradient(white_0_0),linear-gradient(white_0_0)] after:[mask-clip:content-box,border-box] after:[mask-composite:exclude]',
   'motion-safe:[--rim-light-angle:calc(125deg_+_95deg*sin(var(--light-yaw))_-_60deg*sin(var(--light-pitch)))]',
 )
@@ -275,12 +334,18 @@ export default function ContributorCard({
 
   const surface = {
     className:
-      'group/card pointer-events-auto relative block w-full origin-top-left scale-[var(--card-scale,1)] touch-none select-none cursor-grab active:cursor-grabbing rounded-2xl [perspective:1150px] focus-visible:outline-none',
+      'group/card pointer-events-auto relative block w-full origin-top-left scale-[var(--card-scale,1)] touch-none select-none cursor-grab active:cursor-grabbing rounded-2xl focus-visible:outline-none',
     'aria-describedby': description,
     style: {
+      '--card-half-depth': `${view.halfDepth}px`,
+      '--card-view-pitch': `${view.pitch}deg`,
+      '--card-view-yaw': `${view.yaw}deg`,
+      '--card-view-roll': `${view.roll}deg`,
+      '--card-radius': 'clamp(7px, 1.5vw, 19px)',
       '--turn': `${turn}deg`,
       '--reflection-strength': reflectionStrength,
       aspectRatio: cardAspectRatio,
+      perspective: `${view.perspective}px`,
     } as CSSProperties,
     draggable: false,
     onClick: activateCard,
@@ -305,35 +370,49 @@ export default function ContributorCard({
     }
   }
 
+  // Keep the face shadow separate so it does not intersect the rim in 3D.
+  const shadow = (
+    <span className={cardTilt} aria-hidden='true'>
+      <span className={cx(cardTurn, faceShadow)} />
+    </span>
+  )
   const faces = (
-    <span
-      className={cx(
-        threeD,
-        '[--rest-pitch:0deg] [--rest-yaw:0deg] md:[--rest-pitch:3deg] md:[--rest-yaw:-5deg]',
-        'motion-safe:[transform:rotateX(var(--tilt-x,var(--rest-pitch)))_rotateY(var(--tilt-y,var(--rest-yaw)))]',
-        'md:motion-safe:[transform:rotateX(var(--tilt-x,var(--rest-pitch)))_rotateY(var(--tilt-y,var(--rest-yaw)))_rotateZ(-1.6deg)]',
-        'motion-safe:transition-transform motion-safe:duration-[180ms] motion-safe:ease-out group-data-[dragging=true]/card:transition-none',
-      )}
-      aria-hidden='true'
-    >
-      <span
-        className={cx(
-          threeD,
-          '[transform:rotateY(var(--turn))] motion-safe:[transform:rotateY(calc(var(--turn)_+_var(--drag-angle,0deg)))] motion-safe:transition-transform motion-safe:duration-[560ms] motion-safe:ease-[cubic-bezier(.24,.73,.28,1)] group-data-[dragging=true]/card:transition-none',
-        )}
-      >
-        {rimSlices.map(depth => (
+    <span className={cardTilt} aria-hidden='true'>
+      <span className={cx(threeD, cardTurn)}>
+        <span
+          className={cx(
+            horizontalRim,
+            'top-0 [transform:translateY(-50%)_rotateX(90deg)]',
+          )}
+        />
+        <span
+          className={cx(
+            horizontalRim,
+            'top-full [transform:translateY(-50%)_rotateX(-90deg)]',
+          )}
+        />
+        <span
+          className={cx(
+            verticalRim,
+            'left-0 [transform:translateX(-50%)_rotateY(-90deg)]',
+          )}
+        />
+        <span
+          className={cx(
+            verticalRim,
+            'left-full [transform:translateX(-50%)_rotateY(90deg)]',
+          )}
+        />
+        {cornerRim.map(style => (
           <span
-            key={depth}
-            className={cx(
-              layers,
-              rimRadius,
-              'bg-gradient-to-b from-slate-300 via-slate-300 to-slate-400',
-            )}
-            style={{ transform: `translateZ(${depth}px)` }}
+            key={style.transform}
+            className={rimAcrossDepth}
+            style={style}
           />
         ))}
-        <span className={cx(face, '[transform:translateZ(3px)]')}>
+        <span
+          className={cx(face, '[transform:translateZ(var(--card-half-depth))]')}
+        >
           <span className={foil} />
           <img
             src={`${directory}/card-front.svg`}
@@ -347,7 +426,7 @@ export default function ContributorCard({
         <span
           className={cx(
             face,
-            '[--face-yaw:180deg] [transform:rotateY(var(--face-yaw))_translateZ(3px)]',
+            '[--face-yaw:180deg] [transform:rotateY(var(--face-yaw))_translateZ(var(--card-half-depth))]',
             '[--foil-width:85.47%] [--foil-skew:-33deg] [--foil-yaw-travel:1088%] [--foil-pitch-travel:559%]',
           )}
         >
@@ -377,6 +456,7 @@ export default function ContributorCard({
             to={directory}
             aria-label={`View ${person.name}'s contribution record`}
           >
+            {shadow}
             {faces}
           </Link>
         </motion.div>
@@ -386,6 +466,7 @@ export default function ContributorCard({
           type='button'
           aria-label={`Turn card to ${nextSide}`}
         >
+          {shadow}
           {faces}
         </button>
       )}

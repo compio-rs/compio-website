@@ -13,10 +13,104 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import type { Collection, Profile } from '../src/util/contributor.ts'
+import size from './card-size.json' with { type: 'json' }
 
 const run = promisify(execFile)
 type Snapshot = Pick<Collection, 'repositories'> & {
   profiles: Profile[]
+}
+
+const { width, ratioWidth, ratioHeight, preview, view } = size
+const height = Math.round((width * ratioHeight) / ratioWidth)
+const cardCanvas = `${width}x${height}`
+const previewCanvas = `${preview.width}x${preview.height}`
+const cardScale =
+  0.86 * Math.min(preview.width / width, preview.height / height)
+
+function shareCorners() {
+  const radians = Math.PI / 180
+  const sinPitch = Math.sin(view.pitch * radians)
+  const cosPitch = Math.cos(view.pitch * radians)
+  const sinYaw = Math.sin(view.yaw * radians)
+  const cosYaw = Math.cos(view.yaw * radians)
+  const sinRoll = Math.sin(view.roll * radians)
+  const cosRoll = Math.cos(view.roll * radians)
+  const centerX = width / 2
+  const centerY = height / 2
+  const previewX = preview.width / 2
+  const previewY = preview.height / 2
+
+  // Apply the resting CSS rotations from right to left, then project.
+  return [
+    [0, 0],
+    [width, 0],
+    [width, height],
+    [0, height],
+  ]
+    .map(([x, y]) => {
+      const dx = (x - centerX) * cardScale
+      const dy = (y - centerY) * cardScale
+      const rollX = dx * cosRoll - dy * sinRoll
+      const rollY = dx * sinRoll + dy * cosRoll
+      const yawX = rollX * cosYaw + view.halfDepth * sinYaw
+      const yawZ = view.halfDepth * cosYaw - rollX * sinYaw
+      const pitchY = rollY * cosPitch - yawZ * sinPitch
+      const pitchZ = rollY * sinPitch + yawZ * cosPitch
+      const scale = view.perspective / (view.perspective - pitchZ)
+      return `${x},${y} ${previewX + yawX * scale},${previewY + pitchY * scale}`
+    })
+    .join(' ')
+}
+
+const perspective = shareCorners()
+
+async function renderShareImage(source: string, destination: string) {
+  await run('convert', [
+    source,
+    '(',
+    '-size',
+    cardCanvas,
+    'xc:none',
+    '-fill',
+    'white',
+    '-draw',
+    `roundrectangle 0,0 ${width - 1},${height - 1} 19,19`,
+    ')',
+    '-compose',
+    'DstIn',
+    '-composite',
+    '-background',
+    'none',
+    '-virtual-pixel',
+    'transparent',
+    '-define',
+    `distort:viewport=${previewCanvas}+0+0`,
+    '-distort',
+    'Perspective',
+    perspective,
+    '(',
+    '+clone',
+    '-background',
+    '#0f172a',
+    '-shadow',
+    '20x6+0+0',
+    ')',
+    '+swap',
+    '+repage',
+    '-gravity',
+    'center',
+    '-compose',
+    'Over',
+    '-composite',
+    '-background',
+    '#e5e5e5',
+    '-extent',
+    previewCanvas,
+    '-alpha',
+    'remove',
+    '-strip',
+    destination,
+  ])
 }
 
 async function prepareAvatar(address: string, dir: string) {
@@ -126,7 +220,7 @@ async function render(snapshot: Snapshot, output: string, work: string) {
             avatar: avatar ? `/profiles/${key}/avatar.png` : null,
           }),
         )
-        const compile = (fileName: string, args: string[]) =>
+        const compile = (destination: string, args: string[]) =>
           run('typst', [
             'compile',
             '--root',
@@ -141,13 +235,15 @@ async function render(snapshot: Snapshot, output: string, work: string) {
             'logo=/logo.svg',
             ...args,
             layout,
-            join(dir, fileName),
+            destination,
           ])
-        await compile('card-{p}.svg', ['--input', 'output=artwork'])
+        await compile(join(dir, 'card-{p}.svg'), ['--input', 'output=artwork'])
         await rename(join(dir, 'card-1.svg'), join(dir, 'card-front.svg'))
         await rename(join(dir, 'card-2.svg'), join(dir, 'card-back.svg'))
-        await compile('card.pdf', ['--input', 'output=pdf'])
-        await compile('card.png', ['--pages', '1', '--ppi', '72'])
+        await compile(join(dir, 'card.pdf'), ['--input', 'output=pdf'])
+        const flatCard = join(input, 'card.png')
+        await compile(flatCard, ['--pages', '1', '--ppi', '72'])
+        await renderShareImage(flatCard, join(dir, 'card.png'))
         events.sort(
           (a, b) =>
             Date.parse(b.date) - Date.parse(a.date) ||

@@ -1,5 +1,16 @@
 {
   "width": 1200,
   "ratioWidth": 8560,
-  "ratioHeight": 5398
+  "ratioHeight": 5398,
+  "preview": {
+    "width": 1200,
+    "height": 630
+  },
+  "view": {
+    "pitch": 3,
+    "yaw": -5,
+    "roll": -1.6,
+    "perspective": 1150,
+    "halfDepth": 2
+  }
 }

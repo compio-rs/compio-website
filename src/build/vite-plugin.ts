@@ -75,8 +75,6 @@ export function markdownToHtml(site: string) {
 
 export function contributorPages(site: string): Plugin {
   let collectionPath: string
-  const { width, ratioWidth, ratioHeight } = size
-  const height = Math.round((width * ratioHeight) / ratioWidth)
   const number = new Intl.NumberFormat('en')
   return {
     name: 'contributor-pages',
@@ -124,8 +122,7 @@ export function contributorPages(site: string): Plugin {
               image: {
                 url: `${url}card.png`,
                 alt: `Compio contributor card for ${name}, @${login}. ${number.format(card.pullRequests)} merged pull requests.`,
-                width,
-                height,
+                ...size.preview,
               },
             }),
           )

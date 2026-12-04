@@ -115,6 +115,7 @@ fn render_children(&mut self) {
 ```
 
 ## Start the Application
+
 Now we can start the application with `App`.
 
 ```rust
@@ -127,6 +128,7 @@ The application ID is passed to `App::new`. It should be unique for each applica
 The initialization parameters for the root component are passed to `run`. Here we pass an empty tuple, as `MainModel` doesn't need any parameters.
 
 ## The full code
+
 Here is the full code of the example application.
 
 ```rust

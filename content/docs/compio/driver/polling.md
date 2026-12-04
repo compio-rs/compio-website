@@ -11,8 +11,9 @@ The POSIX standard leaves no way to interact the AIO operations with polling int
 ### FreeBSD
 
 FreeBSD provides extensions to post AIO events to kqueue. There are some known issues:
-* Some filesystems don't support AIO. `compio` falls back to a blocking call if the AIO method returns `EOPNOTSUPP`.
-* The process-wide AIO queue is limited. If the queue is full, users cannot add new AIO requests unless one control block is removed by `aio_return`. In that case, `compio` falls back to a blocking call.
+
+- Some filesystems don't support AIO. `compio` falls back to a blocking call if the AIO method returns `EOPNOTSUPP`.
+- The process-wide AIO queue is limited. If the queue is full, users cannot add new AIO requests unless one control block is removed by `aio_return`. In that case, `compio` falls back to a blocking call.
 
 ### Illumos & Solaris
 

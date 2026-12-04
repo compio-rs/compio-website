@@ -1,4 +1,4 @@
 onlyBuiltDependencies:
-  - '@swc/core'
+  - "@swc/core"
   - esbuild
   - storybook-addon-remix-react-router

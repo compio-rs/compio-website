@@ -15,6 +15,7 @@
     @apply bg-white;
     --font-heading: "Space Grotesk", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --site-nav-height: 4.25rem;
   }
 
   :root.dark {

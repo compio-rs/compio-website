@@ -17,7 +17,9 @@ function Layout({ children }: { children?: React.ReactNode }) {
     >
       <ScrollRestoration />
       <Nav />
-      <main className='flex-grow'>{children ? children : <Outlet />}</main>
+      <main className='isolate flex-grow'>
+        {children ? children : <Outlet />}
+      </main>
       <Footer />
     </div>
   )

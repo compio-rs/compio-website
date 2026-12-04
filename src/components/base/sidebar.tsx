@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom'
 
 export type SidebarProps = {
   width?: string
+  top?: string
   from?: 'left' | 'right'
   children?: React.ReactNode
   control: [boolean, (open: boolean) => void]
@@ -20,6 +21,7 @@ export default function Sidebar({
   children,
   from = 'left',
   width = '75vw',
+  top = '0px',
   expand = false,
   control,
 }: SidebarProps) {
@@ -33,11 +35,8 @@ export default function Sidebar({
     width,
     [from]: `-${width}`,
     position: 'fixed',
-    top: 0,
+    top,
     bottom: 0,
-    overflowX: 'hidden',
-    paddingTop: '3rem',
-    paddingLeft: '1rem',
   }
 
   const sidebar = (
@@ -45,7 +44,9 @@ export default function Sidebar({
       animate={animate}
       className={cx(
         'z-20',
-        expand ? 'relative !w-auto' : 'bg-white dark:bg-night-panel',
+        expand
+          ? 'relative !w-auto'
+          : 'overflow-x-hidden overflow-y-auto overscroll-y-contain bg-white pl-4 pt-4 dark:bg-night-panel',
       )}
       variants={{
         expand: {
@@ -77,7 +78,7 @@ export default function Sidebar({
 
   const backdrop = (
     <motion.div
-      className='fixed top-0 bottom-0 left-0 right-0 bg-neutral-800/80 dark:bg-black/80 z-20'
+      className='fixed inset-x-0 bottom-0 z-20 bg-neutral-800/80 dark:bg-black/80'
       onClick={e => {
         setOpen(false)
         e.stopPropagation()
@@ -90,6 +91,7 @@ export default function Sidebar({
       }}
       animate={animate}
       style={{
+        top,
         opacity: 0,
       }}
       variants={{

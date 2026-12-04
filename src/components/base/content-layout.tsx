@@ -29,10 +29,18 @@ export default function ContentLayout({ children, path }: ContentLayoutProps) {
           'max-lg:flex-col max-lg:items-center',
         )}
       >
-        <Sidebar expand={!isSmall} control={contentListCtrl}>
+        <Sidebar
+          expand={!isSmall}
+          control={contentListCtrl}
+          top='var(--site-nav-height)'
+        >
           <ContentList
             list={summary}
-            className='lg:sticky lg:top-[82px] max-h-[calc(100svh-82px)]'
+            className={
+              isSmall
+                ? undefined
+                : 'sticky top-[82px] max-h-[calc(100svh-82px)]'
+            }
           />
         </Sidebar>
         <div className='flex-1'>

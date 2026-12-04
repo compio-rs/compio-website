@@ -1,0 +1,69 @@
+name: Refresh Contributors
+on:
+  schedule:
+    - cron: "25 9 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/contributor.yaml
+
+concurrency:
+  group: compio-contributor-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: contributor-push
+    permissions:
+      contents: read
+      discussions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.CONTRIBUTOR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CONTRIBUTOR_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: 0.15.1
+
+      - name: Install card rendering dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y imagemagick fonts-noto-cjk
+
+      - name: Build contributor snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/collect-contributors.ts contributor-data.json.local
+          rm -rf -- public/contributors
+          node scripts/render-contributors.ts contributor-data.json.local public/contributors
+
+      - name: Commit and push contributor files
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        shell: bash
+        run: |
+          test -s public/contributors/collection.json
+          git add -f -A -- public/contributors/
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'chore: update contributor'
+            gh auth setup-git --hostname github.com
+            git push origin HEAD:refs/heads/main
+          fi

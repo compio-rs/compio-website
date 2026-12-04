@@ -1,17 +1,12 @@
 name: Deploy PR Preview
 on: pull_request
 
-env:
-  SITE_URL: https://compio-pr-${{ github.event.pull_request.number }}.popx.workers.dev
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
     name: Deploy
     permissions:
       contents: read
-      discussions: read
-      issues: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
@@ -23,9 +18,8 @@ jobs:
           version: 10
       - name: Install Dependencies
         run: pnpm install
-      - uses: ./.github/actions/contributors
-        with:
-          token: ${{ github.token }}
+      - name: Build website
+        run: pnpm build
       - name: Deploy
         id: deploy
         uses: cloudflare/wrangler-action@v3
@@ -42,21 +36,12 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
           WRANGLER_OUTPUT: ${{ steps.deploy.outputs.command-output }}
         run: |
-          url=${DEPLOYMENT_URL:-}
-          if [[ -z "$url" ]]; then
+          if [[ -n "$DEPLOYMENT_URL" ]]; then
+            printf 'url=%s\n' "$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
+          else
             url=$(sed -nE 's/^[[:space:]]*(https:\/\/compio-pr-[0-9]+\.popx\.workers\.dev)\/?[[:space:]]*$/\1/p' <<< "$WRANGLER_OUTPUT")
-            url=${url:-$SITE_URL}
+            printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
           fi
-          if [[ "${url%/}" != "$SITE_URL" ]]; then
-            echo "::error::Wrangler reported an unexpected preview URL: $url."
-            exit 1
-          fi
-          # A new workers.dev route can return 404 before it is active.
-          if ! curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 10 "${url%/}/contributors/" -o /dev/null; then
-            echo "::error::The uploaded Worker preview is not reachable at $url."
-            exit 1
-          fi
-          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
       - name: Comment PR
         uses: thollander/actions-comment-pull-request@v3
         with:

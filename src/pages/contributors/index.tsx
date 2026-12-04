@@ -13,8 +13,8 @@ import { fadeInOnView } from '@/util/motion/fade'
 import size from '../../../scripts/contributor-card-size.json'
 
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
-const { thumbnailWidth, ratioWidth, ratioHeight } = size
-const thumbnailHeight = Math.round((thumbnailWidth * ratioHeight) / ratioWidth)
+const { width: cardWidth, ratioWidth, ratioHeight } = size
+const cardHeight = Math.round((cardWidth * ratioHeight) / ratioWidth)
 
 export { loadCollection as loader } from '@/util/contributor'
 
@@ -228,15 +228,15 @@ export default function Contributors() {
                 >
                   <div
                     className={cx(
-                      'relative overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 shadow-sm dark:border-night-border dark:bg-night-panel',
+                      'relative overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 bg-contributor-card shadow-sm dark:border-night-border',
                       'motion-safe:transition-transform motion-safe:duration-[380ms] motion-safe:ease-[cubic-bezier(.22,1.65,.45,1)] motion-safe:group-hover:[transform:translateY(-3px)_rotate(-3deg)]',
                     )}
                   >
                     <img
-                      src={`${profileDirectory(person.login)}/card-thumb.webp`}
+                      src={`${profileDirectory(person.login)}/card-front.svg`}
                       className='block h-auto w-full'
-                      width={thumbnailWidth}
-                      height={thumbnailHeight}
+                      width={cardWidth}
+                      height={cardHeight}
                       alt=''
                       loading='lazy'
                     />

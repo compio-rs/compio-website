@@ -1,9 +1,11 @@
 // Server side plugin to transform markdown files into HTML code exported as string
 
+import { readFile } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { normalizePath, type Plugin } from 'vite'
+import size from '../../scripts/contributor-card-size.json'
+import { type Collection, profileDirectory } from '../util/contributor'
 import { render } from './render'
-import { renderContributors } from './render-contributors'
 import { appShell, siteImage, socialMetadata } from './social-metadata'
 
 const definePlugin = <A>(p: Plugin<A>) => p
@@ -71,30 +73,63 @@ export function markdownToHtml(site: string) {
   })
 }
 
-export function contributorPages(site: string, snapshotPath: string): Plugin {
-  let root: string
+export function contributorPages(site: string): Plugin {
+  let collectionPath: string
+  const { width, ratioWidth, ratioHeight } = size
+  const height = Math.round((width * ratioHeight) / ratioWidth)
+  const number = new Intl.NumberFormat('en')
   return {
     name: 'contributor-pages',
     apply: 'build',
-    configResolved(config) {
-      root = config.root
+    configResolved({ publicDir }) {
+      collectionPath = resolve(publicDir, 'contributors', 'collection.json')
     },
     generateBundle: {
       order: 'post',
       async handler(_options, bundle) {
+        this.addWatchFile(collectionPath)
+        const source = await readFile(collectionPath, 'utf8').catch(
+          (error: NodeJS.ErrnoException) => {
+            if (error.code !== 'ENOENT') throw error
+          },
+        )
+        if (source === undefined) return
+
         const index = bundle['index.html']
         if (index?.type !== 'asset')
           throw new Error('Contributor pages require the Vite index.html')
-        const snapshot = resolve(root, snapshotPath)
-        this.addWatchFile(snapshot)
-        await renderContributors(
-          root,
-          snapshot,
-          site,
-          appShell(String(index.source)),
-          (fileName, source) =>
-            this.emitFile({ type: 'asset', fileName, source }),
+        const { people }: Collection = JSON.parse(source)
+        const shell = appShell(String(index.source))
+        const emitPage = (fileName: string, metadata: string) =>
+          this.emitFile({ type: 'asset', fileName, source: shell(metadata) })
+        emitPage(
+          'contributors/index.html',
+          socialMetadata({
+            url: new URL('/contributors/', site).href,
+            title: 'Contributors | Compio',
+            description: 'Meet the people who build the Compio ecosystem.',
+            image: siteImage(site),
+          }),
         )
+        for (const { name, login, card } of people) {
+          const path = profileDirectory(login)
+          const url = new URL(`${path}/`, site).href
+          emitPage(
+            `${path.slice(1)}/index.html`,
+            socialMetadata({
+              url,
+              type: 'profile',
+              title: `${name} (@${login}) · Compio contributor`,
+              description: `${name} has contributed code to Compio since ${card.first.slice(0, 10)}. Explore their contribution history.`,
+              image: {
+                url: `${url}card.png`,
+                alt: `Compio contributor card for ${name}, @${login}. ${number.format(card.pullRequests)} merged pull requests.`,
+                width,
+                height,
+              },
+            }),
+          )
+        }
       },
     },
   }

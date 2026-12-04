@@ -49,6 +49,10 @@ export default {
     },
 
     extend: {
+      backgroundImage: {
+        'contributor-card':
+          'linear-gradient(108.4deg, #ecedee, #f1f2f3, #f5f6f7, #f6f7f8, #f5f6f7, #f1f2f3, #ecedee)',
+      },
       colors: {
         blue,
       },

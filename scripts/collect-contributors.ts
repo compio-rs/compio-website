@@ -714,10 +714,9 @@ async function main(output: string) {
     .filter(person => person.credits.size > 0)
     .sort((a, b) => compare(a.login.toLowerCase(), b.login.toLowerCase()))
   const details = await pullDetails(people)
-  const snapshot: Pick<Collection, 'date' | 'repositories'> & {
+  const snapshot: Pick<Collection, 'repositories'> & {
     profiles: Profile[]
   } = {
-    date: new Date().toISOString().slice(0, 10),
     repositories: Object.entries(active).map(([name, packages]) => {
       const repo = repos.get(name)
       if (!repo) throw new Error(`Missing repository ${name}`)

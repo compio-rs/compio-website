@@ -18,6 +18,7 @@
 #let sans = ("Space Grotesk", "Noto Sans CJK JP")
 #let mono = "IBM Plex Mono"
 
+#set document(date: none)
 #set page(
   width: card-width * page-scale,
   height: card-height * page-scale,

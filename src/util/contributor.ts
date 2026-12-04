@@ -45,7 +45,6 @@ export type CardContributor = {
 }
 
 export type Collection = {
-  date: string
   repositories: {
     name: string
     description: string | null

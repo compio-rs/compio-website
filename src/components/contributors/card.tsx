@@ -54,7 +54,7 @@ const foil = cx(
 const face = cx(
   layers,
   rimRadius,
-  'overflow-hidden bg-neutral-100 bg-[linear-gradient(108.4deg,#ecedee,#f1f2f3,#f5f6f7,#f6f7f8,#f5f6f7,#f1f2f3,#ecedee)] shadow-[0_10px_22px_-11px_rgba(15,23,42,.28),0_2px_5px_-2px_rgba(15,23,42,.17)] [backface-visibility:hidden]',
+  'overflow-hidden bg-neutral-100 bg-contributor-card shadow-[0_10px_22px_-11px_rgba(15,23,42,.28),0_2px_5px_-2px_rgba(15,23,42,.17)] [backface-visibility:hidden]',
   'group-focus-visible/card:ring-2 group-focus-visible/card:ring-blue-500 group-focus-visible/card:ring-offset-2',
   'motion-safe:[--light-pitch:var(--tilt-x,var(--rest-pitch))] motion-safe:[--light-yaw:calc(var(--tilt-y,var(--rest-yaw))_+_var(--turn)_+_var(--drag-angle,0deg)_+_var(--face-yaw,0deg))]',
   'after:absolute after:inset-[5px] after:rounded-[calc(clamp(7px,1.5vw,19px)_-_5px)] after:p-px after:bg-[linear-gradient(var(--rim-light-angle,125deg),white_5%,theme(colors.white/85%)_20%,theme(colors.neutral.500/24%)_48%,theme(colors.neutral.500/15%)_66%,white_95%)]',
@@ -333,7 +333,7 @@ export default function ContributorCard({
         <span className={cx(face, '[transform:translateZ(3px)]')}>
           <span className={foil} />
           <img
-            src={`${directory}/card-artwork.svg`}
+            src={`${directory}/card-front.svg`}
             className='relative block size-full'
             alt=''
             width={cardWidth}
@@ -350,7 +350,7 @@ export default function ContributorCard({
         >
           <span className={foil} />
           <img
-            src={`${directory}/card-back-artwork.svg`}
+            src={`${directory}/card-back.svg`}
             className='relative block size-full'
             alt=''
             width={cardWidth}

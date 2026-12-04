@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react'
 import cx from 'classix'
+import { type MotionProps, motion, useReducedMotion } from 'framer-motion'
 import {
   type CSSProperties,
   type MouseEvent,
@@ -23,6 +24,16 @@ const month = new Intl.DateTimeFormat('en', {
 const { width: cardWidth, ratioWidth, ratioHeight } = size
 const cardHeight = Math.round((cardWidth * ratioHeight) / ratioWidth)
 const cardAspectRatio = `${ratioWidth} / ${ratioHeight}`
+
+const shuffleMotion: MotionProps = {
+  initial: { opacity: 0, x: '5%', y: 8, rotate: 3, scale: 0.98 },
+  animate: { opacity: 1, x: '0%', y: 0, rotate: 0, scale: 1 },
+  transition: {
+    duration: 0.36,
+    ease: [0.22, 1.24, 0.45, 1],
+    opacity: { duration: 0.18 },
+  },
+}
 
 const layers = 'pointer-events-none absolute inset-0'
 const threeD = cx(layers, '[transform-style:preserve-3d]')
@@ -53,6 +64,10 @@ const face = cx(
 const action = cx(
   'pointer-events-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-3.5 py-2 font-medium',
   focusRing,
+)
+const primaryAction = cx(
+  action,
+  'border-neutral-800 bg-neutral-800 text-white hover:border-neutral-700 hover:bg-neutral-700',
 )
 const secondaryAction = cx(
   action,
@@ -136,11 +151,20 @@ export default function ContributorCard({
   person,
   clickToJump,
   revealFace,
+  onPick,
+  pickDisabled,
 }: {
   person: CardContributor
   clickToJump?: boolean
   revealFace?: 'front' | 'back'
+  onPick?: () => void
+  pickDisabled?: boolean
 }) {
+  const reduceMotion = useReducedMotion()
+  const [display, setDisplay] = useState({
+    login: person.login,
+    shuffled: false,
+  })
   const [turn, setTurn] = useState(0)
   const back = turn % 360 !== 0
   useEffect(() => {
@@ -160,8 +184,14 @@ export default function ContributorCard({
   const didDrag = useRef(false)
   const [copyFeedback, setCopyFeedback] = useState<{
     result: 'success' | 'error'
+    login: string
   }>()
-  const copyResult = copyFeedback?.result
+  if (display.login !== person.login) {
+    setDisplay({ login: person.login, shuffled: true })
+    setTurn(0)
+  }
+  const copyResult =
+    copyFeedback?.login === person.login ? copyFeedback.result : undefined
   useEffect(() => {
     if (!copyFeedback) return
     const timeout = window.setTimeout(() => setCopyFeedback(undefined), 3000)
@@ -175,7 +205,6 @@ export default function ContributorCard({
         : 'Copy card link'
   const description = useId()
   const directory = profileDirectory(person.login)
-  const suffix = back ? '-back' : ''
   const nextSide = back ? 'package credits' : 'pull requests'
 
   function startDrag(event: PointerEvent<CardSurface>) {
@@ -267,9 +296,9 @@ export default function ContributorCard({
       await navigator.clipboard.writeText(
         new URL(directory, window.location.href).href,
       )
-      setCopyFeedback({ result: 'success' })
+      setCopyFeedback({ result: 'success', login: person.login })
     } catch {
-      setCopyFeedback({ result: 'error' })
+      setCopyFeedback({ result: 'error', login: person.login })
     }
   }
 
@@ -304,7 +333,7 @@ export default function ContributorCard({
         <span className={cx(face, '[transform:translateZ(3px)]')}>
           <span className={foil} />
           <img
-            src={`${directory}/card-artwork.png`}
+            src={`${directory}/card-artwork.svg`}
             className='relative block size-full'
             alt=''
             width={cardWidth}
@@ -321,7 +350,7 @@ export default function ContributorCard({
         >
           <span className={foil} />
           <img
-            src={`${directory}/card-back-artwork.png`}
+            src={`${directory}/card-back-artwork.svg`}
             className='relative block size-full'
             alt=''
             width={cardWidth}
@@ -336,13 +365,18 @@ export default function ContributorCard({
   return (
     <div className='min-w-0'>
       {clickToJump ? (
-        <Link
-          {...surface}
-          to={directory}
-          aria-label={`View ${person.name}'s contribution record`}
+        <motion.div
+          key={person.login}
+          {...(display.shuffled && !reduceMotion ? shuffleMotion : undefined)}
         >
-          {faces}
-        </Link>
+          <Link
+            {...surface}
+            to={directory}
+            aria-label={`View ${person.name}'s contribution record`}
+          >
+            {faces}
+          </Link>
+        </motion.div>
       ) : (
         <button
           {...surface}
@@ -356,6 +390,18 @@ export default function ContributorCard({
         {describe(person, back)}
       </span>
       <div className='mt-[var(--card-actions-gap,5rem)] flex flex-wrap items-center justify-center gap-2 text-sm [transform:var(--card-actions-offset,none)]'>
+        {onPick && (
+          <button
+            type='button'
+            onClick={onPick}
+            disabled={pickDisabled}
+            aria-label='Pick a card'
+            title='Pick a card'
+            className={cx(secondaryAction, 'disabled:opacity-50')}
+          >
+            <Icon icon='solar:shuffle-linear' aria-hidden='true' />
+          </button>
+        )}
         <button
           type='button'
           onClick={() => setTurn(value => value + 180)}
@@ -365,16 +411,26 @@ export default function ContributorCard({
         >
           <Icon icon='solar:refresh-linear' aria-hidden='true' />
         </button>
-        <a
-          href={`${directory}/card${suffix}.png`}
-          download={`compio-${person.login.toLowerCase()}${suffix}.png`}
-          className={cx(
-            action,
-            'border-neutral-800 bg-neutral-800 text-white hover:border-neutral-700 hover:bg-neutral-700',
-          )}
-        >
-          <Icon icon='solar:download-linear' aria-hidden='true' />
-        </a>
+        {clickToJump ? (
+          <Link
+            to={directory}
+            aria-label='Open profile'
+            title='Open profile'
+            className={primaryAction}
+          >
+            <Icon icon='solar:arrow-right-linear' aria-hidden='true' />
+          </Link>
+        ) : (
+          <a
+            href={`${directory}/card.pdf`}
+            download={`compio-${person.login.toLowerCase()}.pdf`}
+            aria-label='Download both sides as PDF'
+            title='Download both sides as PDF'
+            className={primaryAction}
+          >
+            <Icon icon='solar:download-linear' aria-hidden='true' />
+          </a>
+        )}
         <button
           type='button'
           onClick={copyLink}

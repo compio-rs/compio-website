@@ -5,6 +5,8 @@
 #let card-width = size.width * 1pt
 #let card-height = card-width * size.ratioHeight / size.ratioWidth
 #let card-inset = (x: 70pt, y: 66pt)
+#let output = sys.inputs.at("output", default: "preview")
+#let page-scale = if output == "pdf" { size.ratioWidth * 0.01mm / card-width } else { 1.0 }
 #let ink = rgb("#172528")
 #let muted = rgb("#495d62")
 #let teal = rgb("#006f83")
@@ -17,24 +19,28 @@
 #let mono = "IBM Plex Mono"
 
 #set page(
-  width: card-width,
-  height: card-height,
-  margin: card-inset,
-  fill: gradient.linear(
-    rgb("#ecedee"),
-    rgb("#f1f2f3"),
-    rgb("#f5f6f7"),
-    rgb("#f6f7f8"),
-    rgb("#f5f6f7"),
-    rgb("#f1f2f3"),
-    rgb("#ecedee"),
-    angle: 18.4deg,
-  ),
-  background: align(center + horizon, rect(
-    width: card-width - 1pt,
-    height: card-height - 1pt,
-    stroke: (rest: 1pt + rgb("#fbfcfc"), bottom: 1pt + rgb("#b3bdc0")),
-  )),
+  width: card-width * page-scale,
+  height: card-height * page-scale,
+  margin: (x: card-inset.x * page-scale, y: card-inset.y * page-scale),
+  fill: if output == "artwork" { none } else {
+    gradient.linear(
+      rgb("#ecedee"),
+      rgb("#f1f2f3"),
+      rgb("#f5f6f7"),
+      rgb("#f6f7f8"),
+      rgb("#f5f6f7"),
+      rgb("#f1f2f3"),
+      rgb("#ecedee"),
+      angle: 18.4deg,
+    )
+  },
+  background: if output == "artwork" { none } else {
+    align(center + horizon, rect(
+      width: (card-width - 1pt) * page-scale,
+      height: (card-height - 1pt) * page-scale,
+      stroke: (rest: 1pt * page-scale + rgb("#fbfcfc"), bottom: 1pt * page-scale + rgb("#b3bdc0")),
+    ))
+  },
 )
 #set text(font: sans, fill: ink, top-edge: "bounds", bottom-edge: "bounds", cjk-latin-spacing: none)
 
@@ -323,11 +329,20 @@
 )
 #let back = context card-face(card-back(profile.card.pulls))
 
-#front
-#pagebreak()
-#back
-
-#if sys.inputs.at("matte-artwork", default: "false") == "true" {
-  page(fill: none, background: none, front)
-  page(fill: none, background: none, back)
+#let render-face(body) = {
+  if output != "pdf" { return body }
+  scale(
+    page-scale * 100%,
+    origin: top + left,
+    reflow: true,
+    block(
+      width: card-width - 2 * card-inset.x,
+      height: card-height - 2 * card-inset.y,
+      body,
+    ),
+  )
 }
+
+#render-face(front)
+#pagebreak()
+#render-face(back)

@@ -2,7 +2,7 @@ import { Icon } from '@iconify/react'
 import cx from 'classix'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
-import { Link, useLoaderData, useNavigate } from 'react-router-dom'
+import { Link, useLoaderData } from 'react-router-dom'
 import Container from '@/components/base/container'
 import DocumentHead from '@/components/base/document-head'
 import ContributorCard from '@/components/contributors/card'
@@ -20,24 +20,17 @@ export { loadCollection as loader } from '@/util/contributor'
 
 const heading =
   'text-[clamp(1.85rem,3.2vw,2.6rem)] font-medium leading-tight tracking-tight'
-const sectionHeader = 'mb-7 flex flex-wrap items-end justify-between gap-4'
-const button = cx(
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-4 py-2 text-sm font-medium',
-  'enabled:hover:border-neutral-300 enabled:hover:bg-neutral-100 disabled:opacity-50',
-  focusRing,
-)
 const filter =
   'flex min-h-12 w-full items-center rounded-md border border-neutral-200 bg-neutral-50'
 
 export default function Contributors() {
   const enter = useReducedMotion() ? undefined : fadeInOnView
   const { people, repositories } = useLoaderData() as Collection
-  const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [repo, setRepo] = useState('')
   const [pkg, setPkg] = useState('')
-  const [sort, setSort] = useState('first')
-  const [selected] = useState(
+  const [sort, setSort] = useState('pulls')
+  const [selected, setSelected] = useState(
     () => people[Math.floor(Math.random() * people.length)],
   )
   const packages = repositories.flatMap(repository => repository.packages)
@@ -63,22 +56,28 @@ export default function Contributors() {
             p.name.toLowerCase().includes(search),
           )),
     )
-    .sort(
-      (a, b) =>
-        (sort === 'first'
-          ? a.card.first.localeCompare(b.card.first)
-          : sort === 'recent'
-            ? b.card.latest.localeCompare(a.card.latest)
-            : Number(b === selected) - Number(a === selected)) ||
+    .sort((a, b) => {
+      let order = 0
+      if (sort === 'pulls') order = b.card.pullRequests - a.card.pullRequests
+      else if (sort === 'first')
+        order = a.card.first.localeCompare(b.card.first)
+      else if (sort === 'recent')
+        order = b.card.latest.localeCompare(a.card.latest)
+      return (
+        order ||
         collator.compare(a.name, b.name) ||
-        collator.compare(a.login, b.login),
-    )
+        collator.compare(a.login, b.login)
+      )
+    })
+
+  const selectedIndex = matches.indexOf(selected)
+  const pickCount = matches.length - (selectedIndex < 0 ? 0 : 1)
 
   function pickCard() {
-    const alternatives = matches.filter(person => person !== selected)
-    const choices = alternatives.length ? alternatives : matches
-    const person = choices[Math.floor(Math.random() * choices.length)]
-    if (person) navigate(profileDirectory(person.login))
+    const index = Math.floor(Math.random() * pickCount)
+    const next =
+      selectedIndex >= 0 && index >= selectedIndex ? index + 1 : index
+    setSelected(matches[next])
   }
 
   return (
@@ -119,7 +118,8 @@ export default function Contributors() {
               className='min-w-0 scroll-mt-[5.25rem]'
             >
               <ContributorCard
-                key={selected.login}
+                onPick={pickCard}
+                pickDisabled={pickCount === 0}
                 person={selected}
                 clickToJump
               />
@@ -135,18 +135,10 @@ export default function Contributors() {
         id='contributor-list'
         aria-labelledby='contributors-title'
       >
-        <header className={sectionHeader}>
+        <header className='mb-7'>
           <h2 id='contributors-title' className={heading}>
             Contributors
           </h2>
-          <button
-            className={button}
-            type='button'
-            disabled={!matches.length}
-            onClick={pickCard}
-          >
-            <Icon icon='solar:shuffle-linear' aria-hidden='true' /> Pick a card
-          </button>
         </header>
         <div className='grid grid-cols-2 gap-3 text-sm md:grid-cols-[minmax(0,4.5fr)_minmax(0,1.25fr)_minmax(0,1.45fr)]'>
           <label
@@ -217,6 +209,7 @@ export default function Contributors() {
               value={sort}
               onChange={event => setSort(event.target.value)}
             >
+              <option value='pulls'>Pull requests</option>
               <option value='name'>Name</option>
               <option value='first'>First contribution</option>
               <option value='recent'>Recent activity</option>

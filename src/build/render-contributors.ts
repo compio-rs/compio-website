@@ -166,26 +166,27 @@ async function render(
             avatar: avatar ? `/profiles/${key}/avatar.png` : null,
           }),
         )
-        await run('typst', [
-          'compile',
-          '--root',
-          work,
-          '--font-path',
-          fonts,
-          '--ppi',
-          '72',
-          '--jobs',
-          '1',
-          '--input',
-          `profile=/profiles/${key}/input.json`,
-          '--input',
-          'logo=/logo.svg',
-          '--input',
-          'matte-artwork=true',
-          layout,
-          join(input, 'card-{p}.png'),
-        ])
-        const front = join(input, 'card-1.png')
+        const compile = (fileName: string, args: string[]) =>
+          run('typst', [
+            'compile',
+            '--root',
+            work,
+            '--font-path',
+            fonts,
+            '--jobs',
+            '1',
+            '--input',
+            `profile=/profiles/${key}/input.json`,
+            '--input',
+            'logo=/logo.svg',
+            ...args,
+            layout,
+            join(input, fileName),
+          ])
+        await compile('card-artwork-{p}.svg', ['--input', 'output=artwork'])
+        await compile('card.pdf', ['--input', 'output=pdf'])
+        await compile('card.png', ['--pages', '1', '--ppi', '72'])
+        const front = join(input, 'card.png')
         const thumbnail = join(input, 'card-thumb.webp')
         await run('convert', [
           front,
@@ -197,9 +198,9 @@ async function render(
         ])
         const artwork = [
           ['card.png', front],
-          ['card-back.png', join(input, 'card-2.png')],
-          ['card-artwork.png', join(input, 'card-3.png')],
-          ['card-back-artwork.png', join(input, 'card-4.png')],
+          ['card-artwork.svg', join(input, 'card-artwork-1.svg')],
+          ['card-back-artwork.svg', join(input, 'card-artwork-2.svg')],
+          ['card.pdf', join(input, 'card.pdf')],
           ['card-thumb.webp', thumbnail],
         ]
         for (const [fileName, path] of artwork)

@@ -116,9 +116,9 @@ export function contributorPages(site: string): Plugin {
             `${path.slice(1)}/index.html`,
             socialMetadata({
               url,
-              type: 'profile',
+              profile: { name, login },
               title: `${name} (@${login}) · Compio contributor`,
-              description: `${name} has contributed code to Compio since ${card.first.slice(0, 10)}. Explore their contribution history.`,
+              description: `${name} has been contributing to Compio since ${card.first.slice(0, 10)}. Explore their contribution history.`,
               image: {
                 url: `${url}card.png`,
                 alt: `Compio contributor card for ${name}, @${login}. ${number.format(card.pullRequests)} merged pull requests.`,

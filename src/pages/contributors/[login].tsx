@@ -397,7 +397,7 @@ export default function ContributorProfile() {
       <article className='mx-auto max-w-[56rem] space-y-12 pt-8 [overflow-wrap:anywhere] xl:grid xl:[--profile-gap:clamp(4rem,5vw,8rem)] xl:[--profile-max:calc(86rem_+_var(--profile-gap))] xl:max-w-[var(--profile-max)] xl:grid-cols-[min(32vw,30rem,max(14rem,calc(100%_-_var(--profile-gap)_-_50rem)))_minmax(0,1fr)] xl:gap-x-[var(--profile-gap)] xl:space-y-0'>
         <DocumentHead
           title={`${name} (@${login}) · Contributor`}
-          description={`${name} has contributed code to Compio since ${since}. Explore their contribution history.`}
+          description={`${name} has been contributing to Compio since ${since}. Explore their contribution history.`}
         />
         <div className='pointer-events-none xl:sticky xl:top-20 xl:z-10 xl:self-start xl:[container-type:inline-size]'>
           <motion.div

@@ -17,14 +17,14 @@ type SocialMetadata = {
   url: string
   title?: string
   description?: string
-  type?: 'website' | 'profile'
+  profile?: { name: string; login: string }
   image: ReturnType<typeof siteImage>
 }
 
 export function socialMetadata({
   title = siteTitle,
   description = siteDescription,
-  type = 'website',
+  profile,
   url,
   image,
 }: SocialMetadata) {
@@ -33,12 +33,28 @@ export function socialMetadata({
   const canonical = escapeHtml(url)
   const imageUrl = escapeHtml(image.url)
   const alt = escapeHtml(image.alt)
+  const structuredData = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': profile ? 'ProfilePage' : 'WebPage',
+    name: title,
+    description,
+    url,
+    inLanguage: 'en',
+    image: image.url,
+    mainEntity: profile && {
+      '@type': 'Person',
+      name: profile.name,
+      alternateName: `@${profile.login}`,
+      sameAs: `https://github.com/${encodeURIComponent(profile.login)}`,
+    },
+  }).replaceAll('<', '\\u003c')
   return `
 <title>${name}</title>
 <meta name="description" content="${summary}">
 <link rel="canonical" href="${canonical}">
 <meta property="og:site_name" content="Compio">
-<meta property="og:type" content="${type}">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="${profile ? 'profile' : 'website'}">
 <meta property="og:title" content="${name}">
 <meta property="og:description" content="${summary}">
 <meta property="og:url" content="${canonical}">
@@ -52,6 +68,7 @@ export function socialMetadata({
 <meta name="twitter:description" content="${summary}">
 <meta name="twitter:image" content="${imageUrl}">
 <meta name="twitter:image:alt" content="${alt}">
+<script type="application/ld+json">${structuredData}</script>
 `
 }
 

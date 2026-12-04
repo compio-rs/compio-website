@@ -3,9 +3,9 @@ import './index.css'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import {
+  createBrowserRouter,
   type RouteObject,
   RouterProvider,
-  createBrowserRouter,
   redirect,
 } from 'react-router-dom'
 

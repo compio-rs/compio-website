@@ -3,10 +3,6 @@ on:
   schedule:
     - cron: "25 9 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/contributor.yaml
 
 concurrency:
   group: compio-contributor-snapshot

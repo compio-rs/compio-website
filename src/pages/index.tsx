@@ -1,12 +1,12 @@
+import { Icon } from '@iconify/react'
+import cx from 'classix'
+import { motion } from 'framer-motion'
 import Container from '@/components/base/container'
 import DocumentHead from '@/components/base/document-head'
 import FeatureBlock from '@/components/base/feature'
 import LinkButton from '@/components/base/link-button'
 import FadeIn from '@/components/motion/fade-in'
 import { fadeInItem } from '@/util/motion/fade'
-import { Icon } from '@iconify/react'
-import cx from 'classix'
-import { motion } from 'framer-motion'
 
 export default function Index() {
   return (

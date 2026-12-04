@@ -15,6 +15,6 @@ runs:
     - shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
-      run: node scripts/collect-contributors.ts "$RUNNER_TEMP/contributors.json"
+      run: node scripts/collect-contributors.ts node_modules/.compio-contributors.json
     - shell: bash
-      run: CONTRIBUTOR_SNAPSHOT="$RUNNER_TEMP/contributors.json" pnpm build
+      run: pnpm build --mode contributors

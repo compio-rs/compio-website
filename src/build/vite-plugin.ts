@@ -1,6 +1,6 @@
 // Server side plugin to transform markdown files into HTML code exported as string
 
-import { relative } from 'node:path'
+import { relative, resolve } from 'node:path'
 import { normalizePath, type Plugin } from 'vite'
 import { render } from './render'
 import { renderContributors } from './render-contributors'
@@ -66,20 +66,36 @@ export function markdownToHtml(site: string) {
           fileName: 'docs.html',
           source: page('/docs/preface', docs.get('/docs/preface')),
         })
-        const snapshot = process.env.CONTRIBUTOR_SNAPSHOT
-        if (snapshot) {
-          this.addWatchFile(snapshot)
-          await renderContributors(
-            root,
-            snapshot,
-            site,
-            shell,
-            (fileName, source) => {
-              this.emitFile({ type: 'asset', fileName, source })
-            },
-          )
-        }
       },
     },
   })
+}
+
+export function contributorPages(site: string, snapshotPath: string): Plugin {
+  let root: string
+  return {
+    name: 'contributor-pages',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root
+    },
+    generateBundle: {
+      order: 'post',
+      async handler(_options, bundle) {
+        const index = bundle['index.html']
+        if (index?.type !== 'asset')
+          throw new Error('Contributor pages require the Vite index.html')
+        const snapshot = resolve(root, snapshotPath)
+        this.addWatchFile(snapshot)
+        await renderContributors(
+          root,
+          snapshot,
+          site,
+          appShell(String(index.source)),
+          (fileName, source) =>
+            this.emitFile({ type: 'asset', fileName, source }),
+        )
+      },
+    },
+  }
 }

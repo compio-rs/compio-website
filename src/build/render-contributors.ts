@@ -226,13 +226,6 @@ async function render(
     people,
   }
   emit('collection.json', json(collection))
-  const featured = people.reduce<Collection['people'][number] | undefined>(
-    (best, person) =>
-      !best || person.card.pullRequests > best.card.pullRequests
-        ? person
-        : best,
-    undefined,
-  )
   const url = new URL('/contributors/', site)
   emit(
     'index.html',
@@ -241,15 +234,7 @@ async function render(
         url: url.href,
         title: 'Contributors | Compio',
         description: 'Meet the people who build the Compio ecosystem.',
-        image: featured
-          ? {
-              url: new URL(`${featured.login.toLowerCase()}/card.png`, url)
-                .href,
-              alt: `Compio contributor card for ${featured.name}`,
-              width,
-              height,
-            }
-          : siteImage(site),
+        image: siteImage(site),
       }),
     ),
   )

@@ -27,7 +27,10 @@ export async function render(code: string): Promise<Markdown> {
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypeShiki, {
-      theme: 'one-light',
+      themes: {
+        light: 'one-light',
+        dark: 'one-dark-pro',
+      },
     })
     .use(rehypeStringify)
     .use(extractTitle)

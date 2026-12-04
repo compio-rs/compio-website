@@ -33,7 +33,7 @@ import { fadeInOnView } from '@/util/motion/fade'
 export { loadProfile as loader } from '@/util/contributor'
 
 const linkStyle = cx(
-  'rounded-sm underline decoration-neutral-400 underline-offset-4 hover:decoration-current',
+  'rounded-sm underline decoration-neutral-400 underline-offset-4 hover:decoration-current dark:text-blue-300 dark:decoration-blue-300/60 dark:hover:decoration-current',
   focusRing,
 )
 const headingStyle = 'mb-3 text-2xl font-bold tracking-tight sm:text-3xl'
@@ -71,7 +71,7 @@ function renderTitle({ kind, title }: Contribution) {
       title.slice(start, match.index),
       <code
         key={match.index}
-        className='whitespace-break-spaces rounded border border-neutral-200 bg-neutral-100 px-1 font-mono text-[0.9em]'
+        className='whitespace-break-spaces rounded border border-neutral-200 bg-neutral-100 px-1 font-mono text-[0.9em] dark:border-night-border dark:bg-night-inset'
       >
         {code}
       </code>,
@@ -84,14 +84,14 @@ function renderTitle({ kind, title }: Contribution) {
 }
 
 const activityLevels = [
-  'bg-neutral-100',
-  'bg-blue-100',
-  'bg-blue-400',
-  'bg-blue-700',
-  'bg-blue-950',
+  'bg-neutral-100 dark:bg-night-inset',
+  'bg-blue-100 dark:bg-blue-900',
+  'bg-blue-400 dark:bg-blue-700',
+  'bg-blue-700 dark:bg-blue-500',
+  'bg-blue-950 dark:bg-blue-300',
 ]
 const tileStyle =
-  'block size-[var(--week-size,12px)] rounded-sm border border-neutral-400/30'
+  'block size-[var(--week-size,12px)] rounded-sm border border-neutral-400/30 dark:border-night-border'
 const activityDate = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium',
   timeZone: 'UTC',
@@ -104,6 +104,7 @@ function pullId({ repo, url }: Contribution) {
 const upcomingTile = cx(
   tileStyle,
   'border-neutral-200 bg-[repeating-linear-gradient(135deg,transparent_0_2px,theme(colors.neutral.200)_2px_3px)]',
+  'dark:bg-[repeating-linear-gradient(135deg,transparent_0_2px,theme(colors.night.border)_2px_3px)]',
 )
 
 function activityYear({ year, end, weeks }: ActivityYear) {
@@ -138,8 +139,9 @@ function activityYear({ year, end, weeks }: ActivityYear) {
             className={cx(
               tileStyle,
               color,
-              'hover:border-neutral-600',
+              'hover:border-neutral-600 dark:hover:border-night-primary',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
+              'dark:focus-visible:ring-0 dark:focus-visible:outline dark:focus-visible:outline-1 dark:focus-visible:outline-offset-1 dark:focus-visible:outline-blue-200',
             )}
           >
             <span className='sr-only'>{label}</span>
@@ -159,7 +161,7 @@ function activityYear({ year, end, weeks }: ActivityYear) {
           <div key={months[index]}>
             <div
               aria-hidden='true'
-              className='mb-1 h-4 whitespace-nowrap text-xs text-neutral-600'
+              className='mb-1 h-4 whitespace-nowrap text-xs text-neutral-600 dark:text-night-muted'
             >
               {index % 3 === 0 ? months[index].slice(0, 3) : null}
             </div>
@@ -187,7 +189,7 @@ function ActivityWall({ years }: { years: ActivityYear[] }) {
           {years.slice().reverse().map(activityYear)}
         </div>
       </div>
-      <div className='mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600'>
+      <div className='mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600 dark:text-night-muted'>
         <span>Weeks start Monday</span>
         <div className='flex flex-wrap items-center gap-1'>
           Less
@@ -208,8 +210,8 @@ function ActivityWall({ years }: { years: ActivityYear[] }) {
 }
 
 const timelineStyle =
-  'mt-4 overflow-hidden rounded-lg border border-neutral-200'
-const tagStyle = 'mr-2 font-mono text-xs text-neutral-600'
+  'mt-4 overflow-hidden rounded-lg border border-neutral-200 dark:border-night-border'
+const tagStyle = 'mr-2 font-mono text-xs text-neutral-600 dark:text-night-muted'
 
 function TimelineGroup({
   label,
@@ -219,8 +221,8 @@ function TimelineGroup({
   children: ReactNode
 }) {
   return (
-    <li className='grid border-neutral-200 [&+li]:border-t sm:grid-cols-[9rem_minmax(0,1fr)]'>
-      <h3 className='bg-neutral-50 px-3 py-2 font-mono text-sm font-semibold sm:border-r sm:border-neutral-200'>
+    <li className='grid border-neutral-200 dark:border-night-border [&+li]:border-t sm:grid-cols-[9rem_minmax(0,1fr)]'>
+      <h3 className='bg-neutral-50 px-3 py-2 font-mono text-sm font-semibold dark:bg-night-panel dark:text-night-secondary sm:border-r sm:border-neutral-200 sm:dark:border-night-border'>
         {label}
       </h3>
       <ol className='min-w-0 px-3 py-1'>{children}</ol>
@@ -251,19 +253,22 @@ function TimelineRow({
       {(event.kind !== 'pull' || !event.release) && (
         <a
           href={`https://github.com/${event.repo}`}
-          className={cx(tagStyle, 'hover:underline focus-visible:underline')}
+          className={cx(
+            tagStyle,
+            'hover:underline focus-visible:underline dark:hover:text-blue-300',
+          )}
         >
           {event.repo.replace(/^compio-rs\//, '')}
         </a>
       )}
       <a
         href={event.url}
-        className='underline-offset-2 hover:underline focus-visible:underline'
+        className='underline-offset-2 hover:underline focus-visible:underline dark:text-blue-300'
       >
         {renderTitle(event)}
       </a>
       {event.kind === 'review' && event.release && (
-        <span className='ml-2 font-mono text-xs text-neutral-600'>
+        <span className='ml-2 font-mono text-xs text-neutral-600 dark:text-night-muted'>
           {' '}
           {event.release}
         </span>
@@ -281,7 +286,7 @@ function TimelineRow({
           <summary className={cx('w-fit cursor-pointer rounded-sm', focusRing)}>
             {title}
           </summary>
-          <ul className='mt-1 border-l border-neutral-200 pl-4 text-xs leading-6'>
+          <ul className='mt-1 border-l border-neutral-200 pl-4 text-xs leading-6 dark:border-night-border'>
             {reviews.map(review => (
               <li key={review.url}>
                 <a href={review.url} className={linkStyle}>
@@ -301,7 +306,7 @@ function TimelineRow({
         title={`${kinds[event.kind]}: ${event.date.slice(0, 10)}`}
         aria-label={`${event.repo} ${event.kind === 'issue' ? 'issue' : 'pull request'} ${number}`}
         className={cx(
-          'rounded-sm font-mono text-xs text-neutral-600 hover:underline',
+          'rounded-sm font-mono text-xs text-neutral-600 hover:underline dark:text-night-muted dark:hover:text-blue-400 dark:focus-visible:text-blue-400',
           focusRing,
         )}
       >
@@ -380,7 +385,7 @@ export default function ContributorProfile() {
           })
         }}
         className={cx(
-          'fixed inset-x-0 bottom-5 z-20 mx-auto hidden w-fit rounded-full border border-neutral-200 bg-white/95 px-4 py-2 text-sm text-neutral-700 shadow-sm hover:bg-neutral-100 xl:block',
+          'fixed inset-x-0 bottom-5 z-20 mx-auto hidden w-fit rounded-full border border-neutral-200 bg-white/95 px-4 py-2 text-sm text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-night-border dark:bg-night-panel/95 dark:text-night-primary dark:hover:bg-night-inset xl:block',
           focusRing,
         )}
       >
@@ -456,7 +461,7 @@ export default function ContributorProfile() {
             >
               <h2 className={headingStyle}>Package credits</h2>
               <table className='w-full text-left text-sm'>
-                <thead className='border-b border-neutral-300'>
+                <thead className='border-b border-neutral-300 dark:border-night-border'>
                   <tr>
                     <th scope='col' className='pb-2'>
                       Package
@@ -472,14 +477,18 @@ export default function ContributorProfile() {
                 <tbody>
                   {card.packages.map(({ name, repo, pullRequests }) => (
                     <tr
-                      className='border-b border-neutral-200'
+                      className='border-b border-neutral-200 dark:border-night-border'
                       key={`${repo}/${name}`}
                     >
                       <th scope='row' className='py-1.5 pr-2 font-medium'>
-                        {name}
+                        <span className='dark:rounded dark:border dark:border-night-border dark:bg-night-inset dark:px-1'>
+                          {name}
+                        </span>
                       </th>
-                      <td className='pr-2 text-neutral-600'>{repo}</td>
-                      <td className='text-right tabular-nums text-blue-700'>
+                      <td className='pr-2 text-neutral-600 dark:text-night-secondary'>
+                        {repo}
+                      </td>
+                      <td className='text-right tabular-nums text-blue-700 dark:text-night-muted'>
                         {pullRequests}
                       </td>
                     </tr>
@@ -502,12 +511,15 @@ export default function ContributorProfile() {
                   const label = release ? (
                     <>
                       <a
-                        className={cx('rounded-sm hover:underline', focusRing)}
+                        className={cx(
+                          'rounded-sm hover:underline dark:text-blue-300',
+                          focusRing,
+                        )}
                         href={`https://github.com/${repo}/releases/tag/${encodeURIComponent(release)}`}
                       >
                         {release}
                       </a>
-                      <span className='block text-xs font-normal text-neutral-600'>
+                      <span className='block text-xs font-normal text-neutral-600 dark:text-night-muted'>
                         {repo.replace(/^compio-rs\//, '')}
                       </span>
                     </>
@@ -528,7 +540,9 @@ export default function ContributorProfile() {
                 })}
               </ol>
             ) : (
-              <p>No merged pull requests.</p>
+              <p className='dark:text-night-secondary'>
+                No merged pull requests.
+              </p>
             )}
           </motion.section>
           <motion.section {...enter} id='activity' className='scroll-mt-20'>
@@ -551,7 +565,7 @@ export default function ContributorProfile() {
                 ))}
               </ol>
             ) : (
-              <p>No reviews or issues.</p>
+              <p className='dark:text-night-secondary'>No reviews or issues.</p>
             )}
           </motion.section>
         </div>

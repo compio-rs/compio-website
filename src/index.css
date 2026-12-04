@@ -12,8 +12,13 @@
 
 @layer base {
   :root {
+    @apply bg-white;
     --font-heading: "Space Grotesk", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  :root.dark {
+    @apply bg-night-page;
   }
   h1,
   h2,

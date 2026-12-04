@@ -1,3 +1,4 @@
+import { focusRing } from '@/util/focus-ring'
 import useScrollTop from '@/util/scroll-top'
 import { Icon } from '@iconify/react/dist/iconify.js'
 import cx from 'classix'
@@ -14,10 +15,9 @@ export default function BackToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       className={cx(
         'fixed rounded-full bottom-8 right-8 p-2 text-white z-50',
-        'bg-blue-800 hover:bg-blue-700 shadow-lg',
+        'bg-blue-800 hover:bg-blue-700 shadow-lg dark:bg-blue-300 dark:text-night-page dark:hover:bg-blue-200',
         'transition-all duration-200',
-        'focus-visible:outline-none focus-visible:ring-2',
-        'focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+        focusRing,
         top > 20 ? 'opacity-100' : 'opacity-0 pointer-events-none',
       )}
     >

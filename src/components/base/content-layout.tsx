@@ -24,7 +24,7 @@ export default function ContentLayout({ children, path }: ContentLayoutProps) {
 
       <Container
         className={cx(
-          'bg-white relative',
+          'bg-white dark:bg-night-page relative',
           'flex gap-12 lg:gap-24 xl:gap-36',
           'max-lg:flex-col max-lg:items-center',
         )}
@@ -37,7 +37,7 @@ export default function ContentLayout({ children, path }: ContentLayoutProps) {
         </Sidebar>
         <div className='flex-1'>
           {isSmall && (
-            <div className='w-full h-16 border-t border-b flex items-center justify-between mb-4'>
+            <div className='w-full h-16 border-t border-b dark:border-night-border flex items-center justify-between mb-4'>
               <MenuToggle control={contentListCtrl} />
             </div>
           )}

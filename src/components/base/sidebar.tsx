@@ -32,7 +32,6 @@ export default function Sidebar({
   const shared: Variant = {
     width,
     [from]: `-${width}`,
-    backgroundColor: 'white',
     position: 'fixed',
     top: 0,
     bottom: 0,
@@ -44,7 +43,10 @@ export default function Sidebar({
   const sidebar = (
     <motion.aside
       animate={animate}
-      className={cx('z-20', expand && 'relative !w-auto')}
+      className={cx(
+        'z-20',
+        expand ? 'relative !w-auto' : 'bg-white dark:bg-night-panel',
+      )}
       variants={{
         expand: {
           x: 0,
@@ -75,7 +77,7 @@ export default function Sidebar({
 
   const backdrop = (
     <motion.div
-      className='fixed top-0 bottom-0 left-0 right-0 bg-neutral-800/80 z-20'
+      className='fixed top-0 bottom-0 left-0 right-0 bg-neutral-800/80 dark:bg-black/80 z-20'
       onClick={e => {
         setOpen(false)
         e.stopPropagation()

@@ -47,7 +47,7 @@ function Sect({
       <section
         className={cx(
           className,
-          level === 2 && 'border-l border-zinc-200 pl-3 mb-1',
+          level === 2 && 'border-l border-zinc-200 dark:border-night-border pl-3 mb-1',
         )}
       >
         {sections.map(section => (
@@ -71,7 +71,7 @@ function Item({
     clsName,
     'block py-1 leading-6',
     level === 1 && 'font-bold',
-    level > 1 && 'text-zinc-600',
+    level > 1 && 'text-zinc-600 dark:text-night-secondary',
   )
 
   if (path) {
@@ -80,14 +80,14 @@ function Item({
         className={({ isActive }) =>
           cx(
             className,
-            'hover:text-blue-900 transition-colors relative',
-            isActive && '!text-blue-900 font-bold',
+            'hover:text-blue-900 dark:hover:text-blue-300 transition-colors relative',
+            isActive && '!text-blue-900 dark:!text-blue-300 font-bold',
             isActive &&
               level === 3 &&
               cx(
                 'before:h-[60%] before:w-[2px]',
                 'before:absolute before:-left-3 before:top-[20%]',
-                'before:bg-blue-900 ',
+                'before:bg-blue-900 dark:before:bg-blue-300',
               ),
           )
         }
@@ -121,7 +121,7 @@ export default function ContentList({
           key={String(section[0])}
           section={section}
           level={0}
-          className='pb-4 mb-2 border-b'
+          className='pb-4 mb-2 border-b dark:border-night-border'
         />
       ))}
     </div>

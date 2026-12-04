@@ -37,7 +37,7 @@ function FindLink({
 }) {
   return (
     <Link
-      className='flex items-center gap-2 text-normal relative hover:text-white'
+      className='flex items-center gap-2 text-normal relative hover:text-white dark:hover:text-night-primary'
       to={to}
     >
       <Icon className='text-xl relative bottom-[1px]' icon={icon} />
@@ -52,6 +52,7 @@ export default function Footer() {
     <footer
       className={cx(
         'w-full bg-neutral-800 text-zinc-400 text-sm p-8',
+        'dark:border-t dark:border-night-border dark:bg-night-panel dark:text-night-secondary',
         '*:container *:mx-auto *:sm:px-4 *:md:px-16',
       )}
     >
@@ -59,6 +60,7 @@ export default function Footer() {
         className={cx(
           'flex flex-col gap-4',
           '[&_h2]:text-zinc-100 [&_h2]:font-normal [&_h2]:text-base [&_h2]:mb-2',
+          'dark:[&_h2]:text-night-primary',
           'sm:flex-row sm:gap-16',
         )}
       >
@@ -84,7 +86,7 @@ export default function Footer() {
         </section>
         <section>
           <h2>Projects</h2>
-          <ul className='hover:*:text-zinc-50'>
+          <ul className='hover:*:text-zinc-50 dark:hover:*:text-night-primary'>
             <li>
               <Link to='https://github.com/compio-rs/compio'>Compio</Link>
             </li>
@@ -110,7 +112,7 @@ export default function Footer() {
         </section>
         <section>
           <h2>API Documentation</h2>
-          <ul className='hover:*:text-zinc-50 grid gap-x-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+          <ul className='hover:*:text-zinc-50 grid gap-x-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 dark:hover:*:text-night-primary'>
             {crates.map(crate => (
               <li key={crate}>
                 <Link to={`https://docs.rs/${crate}`}>{crate}</Link>
@@ -119,7 +121,9 @@ export default function Footer() {
           </ul>
         </section>
       </div>
-      <p className='mt-12'>&copy; {currentYear} Compio.</p>
+      <p className='mt-12 dark:text-night-muted'>
+        &copy; {currentYear} Compio.
+      </p>
     </footer>
   )
 }

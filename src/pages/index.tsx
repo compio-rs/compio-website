@@ -24,27 +24,29 @@ export default function Index() {
             'px-4 sm:px-8 py-2 rounded-xl inline-block text-center',
             'text-[clamp(2.75rem,8vw,6rem)] tracking-tight',
             'bg-blue-50/70 text-neutral-700 font-sans font-[900] leading-tight',
+            'dark:bg-night-panel dark:text-night-primary',
           )}
         >
-          Async IO, <span className='text-blue-700'>Completed</span>
+          Async IO,{' '}
+          <span className='text-blue-700 dark:text-blue-300'>Completed</span>
         </motion.h1>
         <motion.p
           variants={fadeInItem}
-          className='text-lg text-center px-8 text-neutral-600'
+          className='text-lg text-center px-8 text-neutral-600 dark:text-night-secondary'
         >
           Compio is an async runtime for Rust built with completion-based I/O.
         </motion.p>
         <div />
         <FadeIn.Item className='flex flex-wrap justify-center gap-4'>
           <LinkButton
-            className='bg-neutral-700 text-white'
+            className='bg-neutral-700 text-white dark:bg-night-panel dark:text-night-primary dark:hover:bg-night-inset'
             to={'https://docs.rs/compio'}
             // right={<Icon icon='solar:arrow-right-linear' />}
           >
             API Reference
           </LinkButton>
           <LinkButton
-            className='bg-blue-950 text-white'
+            className='bg-blue-950 text-white dark:bg-blue-300 dark:text-night-page dark:hover:bg-blue-200'
             to={'/docs/preface'}
             right={<Icon icon='solar:arrow-right-linear' />}
           >

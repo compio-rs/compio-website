@@ -56,6 +56,7 @@ export default {
       },
       colors: {
         blue,
+        'home-surface': `color-mix(in srgb, color-mix(in srgb, ${blue[50]} 30%, white) calc(<alpha-value> * 100%), transparent)`,
         night: {
           page: '#0B1116',
           panel: '#111A22',

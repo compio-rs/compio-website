@@ -1,6 +1,6 @@
 import { Icon } from '@iconify/react'
 import cx from 'classix'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '@/../assets/colored-with-text.svg'
 import { focusRing } from '@/util/focus-ring'
 import ThemeToggle from './theme-toggle'
@@ -15,12 +15,15 @@ const iconAction = cx(
 )
 
 export default function Nav() {
+  const { pathname } = useLocation()
+
   return (
     <nav
       aria-label='Primary navigation'
       className={cx(
         'px-3 py-3 max-[360px]:px-2 sm:px-8 sm:py-4 sticky top-0 z-30 backdrop-blur-xl',
-        'bg-white/80 border-b border-neutral-200/70 dark:bg-night-page/85 dark:border-night-border',
+        pathname === '/' ? 'bg-home-surface/80' : 'bg-white/80',
+        'border-b border-neutral-200/70 dark:bg-night-page/85 dark:border-night-border',
       )}
     >
       <div className='flex w-full max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-2 mx-auto sm:gap-x-3'>

@@ -4,5 +4,5 @@ export function useBgClass() {
   const location = useLocation()
   const isError = useRouteError()
 
-  return location.pathname === '/' || isError !== null ? 'bg-blue-50/30' : ''
+  return location.pathname === '/' || isError !== null ? 'bg-home-surface' : ''
 }

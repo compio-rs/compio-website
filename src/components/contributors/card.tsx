@@ -56,6 +56,7 @@ const face = cx(
   rimRadius,
   'overflow-hidden bg-neutral-100 bg-contributor-card shadow-[0_10px_22px_-11px_rgba(15,23,42,.28),0_2px_5px_-2px_rgba(15,23,42,.17)] [backface-visibility:hidden]',
   'group-focus-visible/card:ring-2 group-focus-visible/card:ring-blue-500 group-focus-visible/card:ring-offset-2',
+  'dark:group-focus-visible/card:ring-blue-400 dark:group-focus-visible/card:ring-offset-night-page',
   'motion-safe:[--light-pitch:var(--tilt-x,var(--rest-pitch))] motion-safe:[--light-yaw:calc(var(--tilt-y,var(--rest-yaw))_+_var(--turn)_+_var(--drag-angle,0deg)_+_var(--face-yaw,0deg))]',
   'after:absolute after:inset-[5px] after:rounded-[calc(clamp(7px,1.5vw,19px)_-_5px)] after:p-px after:bg-[linear-gradient(var(--rim-light-angle,125deg),white_5%,theme(colors.white/85%)_20%,theme(colors.neutral.500/24%)_48%,theme(colors.neutral.500/15%)_66%,white_95%)]',
   'after:[mask-image:linear-gradient(white_0_0),linear-gradient(white_0_0)] after:[mask-clip:content-box,border-box] after:[mask-composite:exclude]',
@@ -68,10 +69,12 @@ const action = cx(
 const primaryAction = cx(
   action,
   'border-neutral-800 bg-neutral-800 text-white hover:border-neutral-700 hover:bg-neutral-700',
+  'dark:border-blue-300 dark:bg-blue-300 dark:text-night-page dark:hover:border-blue-200 dark:hover:bg-blue-200',
 )
 const secondaryAction = cx(
   action,
   'border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-100',
+  'dark:border-night-border dark:bg-night-panel dark:text-night-primary dark:hover:border-night-border dark:hover:bg-night-inset',
 )
 
 type CardSurface = HTMLAnchorElement | HTMLButtonElement
@@ -441,13 +444,13 @@ export default function ContributorCard({
           {copyResult === 'success' ? (
             <Icon
               icon='solar:check-circle-linear'
-              className='text-green-700'
+              className='text-green-700 dark:text-green-400'
               aria-hidden='true'
             />
           ) : copyResult === 'error' ? (
             <Icon
               icon='solar:danger-circle-linear'
-              className='text-red-700'
+              className='text-red-700 dark:text-red-400'
               aria-hidden='true'
             />
           ) : (

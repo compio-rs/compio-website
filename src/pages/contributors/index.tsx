@@ -21,7 +21,7 @@ export { loadCollection as loader } from '@/util/contributor'
 const heading =
   'text-[clamp(1.85rem,3.2vw,2.6rem)] font-medium leading-tight tracking-tight'
 const filter =
-  'flex min-h-12 w-full items-center rounded-md border border-neutral-200 bg-neutral-50'
+  'flex min-h-12 w-full items-center rounded-md border border-neutral-200 bg-neutral-50 dark:border-night-border dark:bg-night-panel'
 
 export default function Contributors() {
   const enter = useReducedMotion() ? undefined : fadeInOnView
@@ -95,9 +95,12 @@ export default function Contributors() {
             >
               The people
               <br />
-              behind <span className='block text-blue-700'>Compio</span>
+              behind{' '}
+              <span className='block text-blue-700 dark:text-blue-300'>
+                Compio
+              </span>
             </h1>
-            <dl className='my-6 flex flex-wrap gap-x-6 gap-y-4 text-xs text-neutral-600 lg:my-9 lg:gap-x-9 [&_dd]:font-heading [&_dd]:text-[1.75rem] [&_dd]:font-medium [&_dd]:leading-tight [&_dd]:tracking-tight [&_dd]:text-neutral-800 [&>div]:flex [&>div]:flex-col-reverse'>
+            <dl className='my-6 flex flex-wrap gap-x-6 gap-y-4 text-xs text-neutral-600 dark:text-night-muted lg:my-9 lg:gap-x-9 [&_dd]:font-heading [&_dd]:text-[1.75rem] [&_dd]:font-medium [&_dd]:leading-tight [&_dd]:tracking-tight [&_dd]:text-neutral-800 dark:[&_dd]:text-night-primary [&>div]:flex [&>div]:flex-col-reverse'>
               <div>
                 <dt>contributors</dt>
                 <dd>{people.length}</dd>
@@ -125,13 +128,15 @@ export default function Contributors() {
               />
             </FadeIn.Item>
           ) : (
-            <p>No contributor cards in this collection.</p>
+            <p className='dark:text-night-secondary'>
+              No contributor cards in this collection.
+            </p>
           )}
         </FadeIn.Container>
       </section>
       <motion.section
         {...enter}
-        className='border-t border-neutral-200 pt-10 lg:pt-14'
+        className='border-t border-neutral-200 pt-10 dark:border-night-border lg:pt-14'
         id='contributor-list'
         aria-labelledby='contributors-title'
       >
@@ -141,21 +146,17 @@ export default function Contributors() {
           </h2>
         </header>
         <div className='grid grid-cols-2 gap-3 text-sm md:grid-cols-[minmax(0,4.5fr)_minmax(0,1.25fr)_minmax(0,1.45fr)]'>
-          <label
-            className={cx(
-              filter,
-              'col-span-2 gap-3 pl-4 text-neutral-600 md:col-span-1',
-            )}
-          >
+          <label className='relative col-span-2 md:col-span-1'>
             <span className='sr-only'>Search contributors</span>
             <Icon
               icon='solar:magnifer-linear'
-              className='shrink-0'
+              className='pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600 dark:text-night-muted'
               aria-hidden='true'
             />
             <input
               className={cx(
-                'min-h-12 min-w-0 flex-1 rounded-md bg-transparent pr-4 text-neutral-800 placeholder:text-neutral-600',
+                filter,
+                'min-w-0 pl-11 pr-4 text-neutral-800 placeholder:text-neutral-600 dark:text-night-primary dark:placeholder:text-night-muted',
                 focusRing,
               )}
               type='search'
@@ -194,8 +195,8 @@ export default function Contributors() {
             </select>
           </label>
         </div>
-        <div className='mb-4 mt-3 flex items-center justify-between gap-2 text-xs text-neutral-600'>
-          <output>
+        <div className='mb-4 mt-3 flex items-center justify-between gap-2 text-xs text-neutral-600 dark:text-night-secondary'>
+          <output className='dark:text-night-muted'>
             {matches.length}
             {matches.length === 1 ? ' contributor' : ' contributors'}
           </output>
@@ -203,7 +204,7 @@ export default function Contributors() {
             Sort by{' '}
             <select
               className={cx(
-                'min-h-9 rounded-md bg-transparent pl-3 text-neutral-800',
+                'min-h-9 rounded-md bg-transparent pl-3 text-neutral-800 dark:border dark:border-night-border dark:bg-night-panel dark:text-night-primary',
                 focusRing,
               )}
               value={sort}
@@ -227,7 +228,7 @@ export default function Contributors() {
                 >
                   <div
                     className={cx(
-                      'relative overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 bg-contributor-card shadow-sm',
+                      'relative overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 bg-contributor-card shadow-sm dark:border-night-border',
                       'motion-safe:transition-transform motion-safe:duration-[380ms] motion-safe:ease-[cubic-bezier(.22,1.65,.45,1)] motion-safe:group-hover:[transform:translateY(-3px)_rotate(-3deg)]',
                     )}
                   >
@@ -240,7 +241,7 @@ export default function Contributors() {
                       loading='lazy'
                     />
                     {person === selected && (
-                      <span className='absolute right-2 top-2 rounded bg-blue-100 px-2 py-1 font-mono text-[.62rem] font-medium uppercase leading-tight text-neutral-800'>
+                      <span className='absolute right-2 top-2 rounded bg-blue-100 px-2 py-1 font-mono text-[.62rem] font-medium uppercase leading-tight text-neutral-800 dark:bg-blue-900 dark:text-blue-200'>
                         On display
                       </span>
                     )}
@@ -248,7 +249,7 @@ export default function Contributors() {
                   <strong className='mt-2 block break-words font-medium'>
                     {person.name}
                   </strong>
-                  <span className='flex flex-wrap justify-between gap-x-2 text-xs text-neutral-600 [overflow-wrap:anywhere]'>
+                  <span className='flex flex-wrap justify-between gap-x-2 text-xs text-neutral-600 [overflow-wrap:anywhere] dark:text-night-muted'>
                     <span>@{person.login}</span>
                     <span>
                       {person.card.packages.length}{' '}
@@ -262,7 +263,7 @@ export default function Contributors() {
             ))}
           </ul>
         ) : (
-          <p className='py-10 text-neutral-600'>
+          <p className='py-10 text-neutral-600 dark:text-night-secondary'>
             No contributors match these filters.
           </p>
         )}

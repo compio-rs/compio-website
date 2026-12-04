@@ -41,6 +41,7 @@ const blue = Object.fromEntries(
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{js,ts,jsx,tsx}', './index.html', './.storybook/**/*'],
+  darkMode: 'selector',
   theme: {
     fontFamily: {
       sans: ['DM Sans Variable', 'system-ui', 'sans-serif'],
@@ -55,6 +56,15 @@ export default {
       },
       colors: {
         blue,
+        night: {
+          page: '#0B1116',
+          panel: '#111A22',
+          inset: '#16212A',
+          border: '#2A3A47',
+          primary: '#EAF0F4',
+          secondary: '#A2B1BD',
+          muted: '#8B9DAB',
+        },
       },
     },
   },

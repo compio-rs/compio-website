@@ -1,5 +1,10 @@
 <svg class="typst-doc" viewBox="0 0 336.60903305156273 102.00613372673259" width="336.60903305156273pt" height="102.00613372673259pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:h5="http://www.w3.org/1999/xhtml">
     <title>Compio</title>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            .typst-text use { fill: #EAF0F4; }
+        }
+    </style>
     <g>
         <g transform="translate(11 11)">
             <g class="typst-group">

@@ -19,6 +19,12 @@
       "linter": {
         "rules": {
           "complexity": { "noImportantStyles": "off" },
+          "correctness": {
+            "noUnknownFunction": {
+              "level": "error",
+              "options": { "ignore": ["theme"] }
+            }
+          },
           "style": { "noDescendingSpecificity": "off" }
         }
       }

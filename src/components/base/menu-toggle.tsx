@@ -13,7 +13,7 @@ export default function MenuToggle({
 
   return (
     <motion.button
-      className='group'
+      className='group -ml-2 inline-flex size-11 shrink-0 items-center justify-center'
       aria-expanded={open}
       aria-label={open ? 'Close documentation menu' : 'Open documentation menu'}
       animate={open ? 'open' : 'closed'}
@@ -39,8 +39,8 @@ export default function MenuToggle({
       <svg
         aria-hidden='true'
         className='group-aria-expanded:rotate-180 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.34,1.35,0.64,1)]'
-        width='23'
-        height='23'
+        width='28'
+        height='28'
         viewBox='0 0 24 24'
       >
         <path

@@ -25,6 +25,12 @@ const PAGE = 'pageInfo { hasNextPage endCursor }'
 const REVIEW = `${AUTHOR} submittedAt url`
 const GIT_AUTHOR = `user { ${USER} }`
 const EXCLUDE_UPSTREAM = ['--not', '--glob=refs/upstream/*']
+// GitHub can return Claude and Copilot as users rather than bots.
+const EXCLUDED_LOGINS: Record<string, true> = {
+  claude: true,
+  copilot: true,
+  ghost: true,
+}
 const token = process.env.GITHUB_TOKEN
 
 type Repository = {
@@ -363,10 +369,10 @@ function compare(a: string, b: string): number {
 }
 
 function personFor(profiles: Profiles, actor: Actor): Person | undefined {
-  if (!actor?.login || actor.login.endsWith('[bot]')) return
+  if (!actor?.login) return
   const { login, name, avatar } = actor
   const key = login.toLowerCase()
-  if (key === 'ghost') return
+  if (key.endsWith('[bot]') || Object.hasOwn(EXCLUDED_LOGINS, key)) return
   let person = profiles.get(key)
   if (!person) {
     person = {

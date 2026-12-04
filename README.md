@@ -30,21 +30,6 @@ pnpm lint
 pnpm format
 ```
 
-## TODO
-
-- [ ] Add "on this page" section
-- [x] Code block highlight
-- [x] Small screen optimization
-- [x] Next/Prev page block (content-footer)
-- [x] Back to top button
-- [ ] Dark Mode
-- [x] Nav background opacity
-- [ ] SEO
-  - [x] Page title
-  - [ ] Sitemap
-  - [ ] Robots.txt
-  - [ ] Open Graph
-
 ## Dependencies
 
 - React

@@ -2,12 +2,12 @@ import cx from 'classix'
 import summary from 'content/docs/summary'
 import { useState } from 'react'
 import { useMediaQuery } from 'usehooks-ts'
+import BackToTop from './back-to-top'
 import Container from './container'
 import ContentFooter from './content-footer'
 import ContentList from './content-list'
 import MenuToggle from './menu-toggle'
 import Sidebar from './sidebar'
-import BackToTop from './back-to-top'
 
 export interface ContentLayoutProps {
   children: React.ReactNode
@@ -45,7 +45,7 @@ export default function ContentLayout({ children, path }: ContentLayoutProps) {
         </Sidebar>
         <div className='flex-1'>
           {isSmall && (
-            <div className='w-full h-16 border-t border-b dark:border-night-border flex items-center justify-between mb-4'>
+            <div className='w-full h-16 dark:border-night-border flex items-center justify-between mb-4'>
               <MenuToggle control={contentListCtrl} />
             </div>
           )}

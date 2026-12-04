@@ -1,8 +1,8 @@
-import { fadeInItem } from '@/util/motion/fade'
 import { Icon } from '@iconify/react'
 import cx from 'classix'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
+import { fadeInItem } from '@/util/motion/fade'
 import FadeIn from '../motion/fade-in'
 
 interface FeatureBlockProps {

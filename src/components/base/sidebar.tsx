@@ -1,5 +1,5 @@
 import cx from 'classix'
-import { type Variant, motion } from 'framer-motion'
+import { motion, type Variant } from 'framer-motion'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 

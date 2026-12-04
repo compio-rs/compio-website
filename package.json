@@ -14,7 +14,10 @@
     "serve": "vite preview"
   },
   "lint-staged": {
-    "*.{ts,tsx}": "eslint"
+    "*.{ts,tsx}": [
+      "biome check --write",
+      "eslint"
+    ]
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",
@@ -29,6 +32,7 @@
     "usehooks-ts": "^3.1.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.8",
     "@chromatic-com/storybook": "^1.9.0",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",

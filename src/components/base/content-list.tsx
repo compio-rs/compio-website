@@ -1,6 +1,6 @@
-import { isPage, isSubSect } from '@/util/section'
 import cx from 'classix'
 import { NavLink } from 'react-router-dom'
+import { isPage, isSubSect } from '@/util/section'
 import type { Page, Section } from '../../../content/docs/summary'
 
 function Triage({
@@ -47,7 +47,8 @@ function Sect({
       <section
         className={cx(
           className,
-          level === 2 && 'border-l border-zinc-200 dark:border-night-border pl-3 mb-1',
+          level === 2 &&
+            'border-l border-zinc-200 dark:border-night-border pl-3 mb-1',
         )}
       >
         {sections.map(section => (

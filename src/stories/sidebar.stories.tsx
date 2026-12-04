@@ -1,6 +1,6 @@
-import SideBar from '@/components/base/sidebar'
 import type { Meta, StoryFn } from '@storybook/react'
 import { useState } from 'react'
+import SideBar from '@/components/base/sidebar'
 
 const meta: Meta<typeof SideBar> = {
   component: SideBar,

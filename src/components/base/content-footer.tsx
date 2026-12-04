@@ -1,8 +1,8 @@
-import { flatten } from '@/util/section'
 import { Icon } from '@iconify/react'
 import cx from 'classix'
 import summary from 'content/docs/summary'
 import { Link } from 'react-router-dom'
+import { flatten } from '@/util/section'
 
 export default function ContentFooter({ path }: { path: string }) {
   const all = flatten(summary).filter(([, p]) => p)

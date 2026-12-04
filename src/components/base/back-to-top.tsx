@@ -1,7 +1,7 @@
-import { focusRing } from '@/util/focus-ring'
-import useScrollTop from '@/util/scroll-top'
 import { Icon } from '@iconify/react/dist/iconify.js'
 import cx from 'classix'
+import { focusRing } from '@/util/focus-ring'
+import useScrollTop from '@/util/scroll-top'
 
 export default function BackToTop() {
   const top = useScrollTop()

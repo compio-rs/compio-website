@@ -37,7 +37,6 @@ All writable properties are assignable in macro `init!`.
 | `prop preferred_size: Size` | The preferred size of the component. |
 | `prop min_size: Size`       | The minimum size of the component.   |
 
-
 ### Trait `ToolTip`
 
 | Members                    | Description                        |

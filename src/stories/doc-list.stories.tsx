@@ -1,6 +1,6 @@
-import ContentList from '@/components/base/content-list'
 import type { Meta, StoryObj } from '@storybook/react'
 import summary from 'content/docs/summary'
+import ContentList from '@/components/base/content-list'
 
 const meta: Meta<typeof ContentList> = {
   component: ContentList,

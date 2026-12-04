@@ -23,6 +23,7 @@ The layout helpers are lazy. They don't move or resize the widgets unless their 
 For example, passing `"auto, 1*, 2*, 50"` to `rows` means 4 rows. The first height is automatically determined, and the last height is a fixed number 50. The second height is always the half of the third one.
 
 ## Macros
+
 A helper macro `layout!` is provided to create layoutable components more easily.
 
 ```rust

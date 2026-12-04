@@ -1,36 +1,65 @@
 name: Deploy PR Preview
 on: pull_request
 
+env:
+  SITE_URL: https://compio-pr-${{ github.event.pull_request.number }}.popx.workers.dev
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     name: Deploy
     permissions:
+      contents: read
+      discussions: read
+      issues: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: pnpm/action-setup@v4
         with:
           version: 10
       - name: Install Dependencies
         run: pnpm install
-      - name: Build
-        run: pnpm build
+      - uses: ./.github/actions/contributors
+        with:
+          token: ${{ github.token }}
       - name: Deploy
         id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           packageManager: pnpm
-          wranglerVersion: 4.65.0
+          wranglerVersion: 4.170.0
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          command: versions upload
+          command: deploy --name compio-pr-${{ github.event.pull_request.number }}
+      - name: Resolve preview URL
+        id: preview
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          WRANGLER_OUTPUT: ${{ steps.deploy.outputs.command-output }}
+        run: |
+          url=${DEPLOYMENT_URL:-}
+          if [[ -z "$url" ]]; then
+            url=$(sed -nE 's/^[[:space:]]*(https:\/\/compio-pr-[0-9]+\.popx\.workers\.dev)\/?[[:space:]]*$/\1/p' <<< "$WRANGLER_OUTPUT")
+            url=${url:-$SITE_URL}
+          fi
+          if [[ "${url%/}" != "$SITE_URL" ]]; then
+            echo "::error::Wrangler reported an unexpected preview URL: $url."
+            exit 1
+          fi
+          # A new workers.dev route can return 404 before it is active.
+          if ! curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 10 "${url%/}/contributors/" -o /dev/null; then
+            echo "::error::The uploaded Worker preview is not reachable at $url."
+            exit 1
+          fi
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
       - name: Comment PR
         uses: thollander/actions-comment-pull-request@v3
         with:
           comment-tag: preview-deployed
           message: |
-            **Preview Deployed!**
-
-            Your changes have been deployed to a preview environment. You can view it here: ${{ steps.deploy.outputs.deployment-url }}
+            **Preview ready:** ${{ steps.preview.outputs.url }}

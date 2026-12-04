@@ -27,7 +27,6 @@ export default function Sidebar({
   const animate = expand ? 'expand' : isOpen ? 'open' : 'closed'
   const location = useLocation()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Need to reset the sidebar when location changes
   useEffect(() => setOpen(false), [location, setOpen])
 
   const shared: Variant = {

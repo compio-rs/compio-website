@@ -1,5 +1,6 @@
 import cx from 'classix'
 import { Link } from 'react-router-dom'
+import { focusRing } from '../../util/focus-ring'
 
 interface LinkButtonProps extends React.RefAttributes<HTMLAnchorElement> {
   to: string
@@ -20,9 +21,9 @@ export default function LinkButton({
   return (
     <Link
       className={cx(
-        'px-6 py-3 rounded-full flex items-center gap-2',
-        'transition-colors focus-visible:outline-none focus-visible:ring-2',
-        'focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+        'px-6 py-3 rounded-full flex items-center gap-2 font-medium',
+        'transition-colors',
+        focusRing,
         className,
       )}
       to={to}

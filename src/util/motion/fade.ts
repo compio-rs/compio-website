@@ -1,4 +1,4 @@
-import type { Variants } from 'framer-motion'
+import type { MotionProps, Variants } from 'framer-motion'
 
 export const fadeInItem: Variants = {
   hidden: {
@@ -18,4 +18,11 @@ export const fadeInItem: Variants = {
       mass: 1.2,
     },
   },
+}
+
+export const fadeInOnView: MotionProps = {
+  variants: fadeInItem,
+  initial: 'hidden',
+  whileInView: 'show',
+  viewport: { once: true },
 }

@@ -1,8 +1,8 @@
+import cx from 'classix'
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 import Footer from './components/base/footer'
 import Nav from './components/base/nav'
 import { useBgClass } from './util/background'
-import cx from 'classix'
 
 function Layout({ children }: { children?: React.ReactNode }) {
   const bg = useBgClass()

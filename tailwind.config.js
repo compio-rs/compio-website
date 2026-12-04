@@ -43,15 +43,9 @@ export default {
   content: ['./src/**/*.{js,ts,jsx,tsx}', './index.html', './.storybook/**/*'],
   theme: {
     fontFamily: {
-      sans: ['DM Sans Variable'],
-      mono: [
-        'source-code-pro',
-        'Menlo',
-        'Monaco',
-        'Consolas',
-        'Courier New',
-        'monospace',
-      ],
+      sans: ['DM Sans Variable', 'system-ui', 'sans-serif'],
+      heading: ['var(--font-heading)'],
+      mono: ['var(--font-mono)'],
     },
 
     extend: {

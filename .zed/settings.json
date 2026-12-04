@@ -1,0 +1,54 @@
+{
+  "languages": {
+    "CSS": {
+      "formatter": { "language_server": { "name": "biome" } }
+    },
+    "HTML": {
+      "formatter": { "language_server": { "name": "biome" } }
+    },
+    "JSON": {
+      "formatter": { "language_server": { "name": "biome" } }
+    },
+    "JSONC": {
+      "formatter": { "language_server": { "name": "biome" } }
+    },
+    "JavaScript": {
+      "formatter": { "language_server": { "name": "biome" } },
+      "code_actions_on_format": {
+        "source.organizeImports.biome": true
+      }
+    },
+    "TSX": {
+      "formatter": { "language_server": { "name": "biome" } },
+      "code_actions_on_format": {
+        "source.organizeImports.biome": true
+      }
+    },
+    "TypeScript": {
+      "formatter": { "language_server": { "name": "biome" } },
+      "code_actions_on_format": {
+        "source.organizeImports.biome": true
+      }
+    }
+  },
+  "lsp": {
+    "biome": {
+      "initialization_options": {}
+    },
+    "tinymist": {
+      "initialization_options": {
+        "fontPaths": ["assets/fonts"],
+        "typstExtraArgs": ["scripts/contributor-card.typ"],
+        "preview": {
+          "background": {
+            "enabled": true
+          }
+        }
+      },
+      "settings": {
+        "fontPaths": ["assets/fonts"],
+        "typstExtraArgs": ["scripts/contributor-card.typ"]
+      }
+    }
+  }
+}

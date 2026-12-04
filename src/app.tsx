@@ -1,4 +1,3 @@
-import '@fontsource-variable/dm-sans/opsz.css'
 import './index.css'
 
 import React from 'react'
@@ -33,23 +32,20 @@ const docsRoutes: RouteObject[] = Object.entries(docs).map(([p, md]) => {
   }
 })
 
-const pages = import.meta.glob<() => React.ReactNode>('./pages/**/*.tsx', {
-  import: 'default',
-  eager: true,
-})
+type Page = Pick<RouteObject, 'loader'> & {
+  default: () => React.ReactNode
+}
 
+const pages = import.meta.glob<Page>('./pages/**/*.tsx', { eager: true })
 const pagesRoutes: RouteObject[] = Object.entries(pages).map(
-  ([p, Component]) => {
-    const path = p
-      .replace('./pages/', '')
-      .replace('.tsx', '')
-      .replace('index', '')
-
-    return {
-      path,
-      Component,
-    }
-  },
+  ([file, { default: Component, loader }]) => ({
+    path: file
+      .slice('./pages'.length, -'.tsx'.length)
+      .replace(/\/index$/, '/')
+      .replace(/\[([a-zA-Z]\w*)\]/g, ':$1'),
+    Component,
+    loader,
+  }),
 )
 
 const router = createBrowserRouter([

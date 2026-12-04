@@ -5,7 +5,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- compio:metadata -->
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#ffffff" data-dark-color="#0B1116" />
+  <script>
+    (() => {
+      const root = document.documentElement
+      try {
+        const saved = localStorage.getItem('compio-theme')
+        if (saved === 'dark' || saved === 'light') root.dataset.theme = saved
+      } catch {
+        // Use the system theme if storage is unavailable.
+      }
+      const dark = root.dataset.theme
+        ? root.dataset.theme === 'dark'
+        : matchMedia('(prefers-color-scheme: dark)').matches
+      root.classList.toggle('dark', dark)
+      root.style.colorScheme = dark ? 'dark' : 'light'
+      if (dark) {
+        const themeColor = document.querySelector('meta[name="theme-color"]')
+        themeColor.content = themeColor.dataset.darkColor
+      }
+    })()
+  </script>
   <script type="module" src="/src/app.tsx"></script>
 </head>
 

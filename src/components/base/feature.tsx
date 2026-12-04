@@ -24,6 +24,7 @@ export default function FeatureBlock({
         '2xl:col-span-3',
         'bg-blue-50/40 p-8 rounded-lg border border-blue-100/70 flex',
         'transition-colors hover:bg-blue-50/70',
+        'dark:border-night-border dark:bg-night-panel dark:hover:bg-night-inset',
       )}
     >
       <div className='flex-1'>
@@ -33,13 +34,17 @@ export default function FeatureBlock({
         >
           {title}
         </motion.h2>
-        <FadeIn.Item className='text-zinc-500 mt-4'>
+        <FadeIn.Item className='text-zinc-500 mt-4 dark:text-night-secondary'>
           <p>{children}</p>
         </FadeIn.Item>
       </div>
 
       <motion.div variants={fadeInItem} aria-hidden='true'>
-        <Icon icon={icon} height={60} className='pl-4 text-blue-950' />
+        <Icon
+          icon={icon}
+          height={60}
+          className='pl-4 text-blue-950 dark:text-blue-300'
+        />
       </motion.div>
     </FadeIn.Container>
   )

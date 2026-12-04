@@ -8,74 +8,66 @@
   --base-text-weight-medium: 500;
   --base-text-weight-semibold: 600;
   --fontStack-monospace: var(--font-mono);
-  --fgColor-accent: Highlight;
 }
 
-@media (prefers-color-scheme: dark) {
-  .markdown-body,
-  [data-theme="dark"] {
-    /* dark */
-    /* color-scheme: dark;
-    --focus-outlineColor: #1f6feb;
-    --fgColor-default: #f0f6fc;
-    --fgColor-muted: #9198a1;
-    --fgColor-accent: #4493f8;
-    --fgColor-success: #3fb950;
-    --fgColor-attention: #d29922;
-    --fgColor-danger: #f85149;
-    --fgColor-done: #ab7df8;
-    --bgColor-default: #0d1117;
-    --bgColor-muted: #151b23;
-    --bgColor-neutral-muted: #656c7633;
-    --bgColor-attention-muted: #bb800926;
-    --borderColor-default: #3d444d;
-    --borderColor-muted: #3d444db3;
-    --borderColor-neutral-muted: #3d444db3;
-    --borderColor-accent-emphasis: #1f6feb;
-    --borderColor-success-emphasis: #238636;
-    --borderColor-attention-emphasis: #9e6a03;
-    --borderColor-danger-emphasis: #da3633;
-    --borderColor-done-emphasis: #8957e5;
-    --color-prettylights-syntax-comment: #9198a1;
-    --color-prettylights-syntax-constant: #79c0ff;
-    --color-prettylights-syntax-constant-other-reference-link: #a5d6ff;
-    --color-prettylights-syntax-entity: #d2a8ff;
-    --color-prettylights-syntax-storage-modifier-import: #f0f6fc;
-    --color-prettylights-syntax-entity-tag: #7ee787;
-    --color-prettylights-syntax-keyword: #ff7b72;
-    --color-prettylights-syntax-string: #a5d6ff;
-    --color-prettylights-syntax-variable: #ffa657;
-    --color-prettylights-syntax-brackethighlighter-unmatched: #f85149;
-    --color-prettylights-syntax-brackethighlighter-angle: #9198a1;
-    --color-prettylights-syntax-invalid-illegal-text: #f0f6fc;
-    --color-prettylights-syntax-invalid-illegal-bg: #8e1519;
-    --color-prettylights-syntax-carriage-return-text: #f0f6fc;
-    --color-prettylights-syntax-carriage-return-bg: #b62324;
-    --color-prettylights-syntax-string-regexp: #7ee787;
-    --color-prettylights-syntax-markup-list: #f2cc60;
-    --color-prettylights-syntax-markup-heading: #1f6feb;
-    --color-prettylights-syntax-markup-italic: #f0f6fc;
-    --color-prettylights-syntax-markup-bold: #f0f6fc;
-    --color-prettylights-syntax-markup-deleted-text: #ffdcd7;
-    --color-prettylights-syntax-markup-deleted-bg: #67060c;
-    --color-prettylights-syntax-markup-inserted-text: #aff5b4;
-    --color-prettylights-syntax-markup-inserted-bg: #033a16;
-    --color-prettylights-syntax-markup-changed-text: #ffdfb6;
-    --color-prettylights-syntax-markup-changed-bg: #5a1e02;
-    --color-prettylights-syntax-markup-ignored-text: #f0f6fc;
-    --color-prettylights-syntax-markup-ignored-bg: #1158c7;
-    --color-prettylights-syntax-meta-diff-range: #d2a8ff;
-    --color-prettylights-syntax-sublimelinter-gutter-mark: #3d444d; */
-  }
+.dark .markdown-body {
+  --focus-outlineColor: theme("colors.blue.400");
+  --fgColor-default: theme("colors.night.primary");
+  --fgColor-secondary: theme("colors.night.secondary");
+  --fgColor-muted: theme("colors.night.muted");
+  --fgColor-accent: theme("colors.blue.300");
+  --fgColor-success: #3fb950;
+  --fgColor-attention: #d29922;
+  --fgColor-danger: #f85149;
+  --fgColor-done: #ab7df8;
+  --bgColor-default: theme("colors.night.page");
+  --bgColor-muted: theme("colors.night.panel");
+  --bgColor-code: theme("colors.night.inset");
+  --bgColor-attention-muted: #bb800926;
+  --borderColor-default: theme("colors.night.border");
+  --borderColor-muted: theme("colors.night.border");
+  --borderColor-neutral-muted: theme("colors.night.border");
+  --borderColor-accent-emphasis: theme("colors.blue.400");
+  --borderColor-success-emphasis: #238636;
+  --borderColor-attention-emphasis: #9e6a03;
+  --borderColor-danger-emphasis: #da3633;
+  --borderColor-done-emphasis: #8957e5;
+  --color-prettylights-syntax-comment: #9198a1;
+  --color-prettylights-syntax-constant: #79c0ff;
+  --color-prettylights-syntax-constant-other-reference-link: #a5d6ff;
+  --color-prettylights-syntax-entity: #d2a8ff;
+  --color-prettylights-syntax-storage-modifier-import: #f0f6fc;
+  --color-prettylights-syntax-entity-tag: #7ee787;
+  --color-prettylights-syntax-keyword: #ff7b72;
+  --color-prettylights-syntax-string: #a5d6ff;
+  --color-prettylights-syntax-variable: #ffa657;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #f85149;
+  --color-prettylights-syntax-brackethighlighter-angle: #9198a1;
+  --color-prettylights-syntax-invalid-illegal-text: #f0f6fc;
+  --color-prettylights-syntax-invalid-illegal-bg: #8e1519;
+  --color-prettylights-syntax-carriage-return-text: #f0f6fc;
+  --color-prettylights-syntax-carriage-return-bg: #b62324;
+  --color-prettylights-syntax-string-regexp: #7ee787;
+  --color-prettylights-syntax-markup-list: #f2cc60;
+  --color-prettylights-syntax-markup-heading: #1f6feb;
+  --color-prettylights-syntax-markup-italic: #f0f6fc;
+  --color-prettylights-syntax-markup-bold: #f0f6fc;
+  --color-prettylights-syntax-markup-deleted-text: #ffdcd7;
+  --color-prettylights-syntax-markup-deleted-bg: #67060c;
+  --color-prettylights-syntax-markup-inserted-text: #aff5b4;
+  --color-prettylights-syntax-markup-inserted-bg: #033a16;
+  --color-prettylights-syntax-markup-changed-text: #ffdfb6;
+  --color-prettylights-syntax-markup-changed-bg: #5a1e02;
+  --color-prettylights-syntax-markup-ignored-text: #f0f6fc;
+  --color-prettylights-syntax-markup-ignored-bg: #1158c7;
+  --color-prettylights-syntax-meta-diff-range: #d2a8ff;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #3d444d;
 }
 
-/* @media (prefers-color-scheme: light) { */
-.markdown-body,
-[data-theme="light"] {
-  /* light */
-  color-scheme: light;
+.markdown-body {
   --focus-outlineColor: #0969da;
   --fgColor-default: #1f2328;
+  --fgColor-secondary: var(--fgColor-muted);
   --fgColor-muted: #59636e;
   --fgColor-accent: #0969da;
   --fgColor-success: #1a7f37;
@@ -84,7 +76,7 @@
   --fgColor-done: #8250df;
   --bgColor-default: #ffffff;
   --bgColor-muted: #f6f8fa;
-  --bgColor-neutral-muted: #818b981f;
+  --bgColor-code: var(--bgColor-muted);
   --bgColor-attention-muted: #fff8c5;
   --borderColor-default: #d1d9e0;
   --borderColor-muted: #d1d9e0b3;
@@ -125,7 +117,6 @@
   --color-prettylights-syntax-meta-diff-range: #8250df;
   --color-prettylights-syntax-sublimelinter-gutter-mark: #818b98;
 }
-/* } */
 
 .markdown-body {
   @apply font-sans;
@@ -438,7 +429,7 @@
 .markdown-body h6 {
   font-weight: var(--base-text-weight-semibold, 600);
   font-size: 0.85em;
-  color: var(--fgColor-muted);
+  color: var(--fgColor-secondary);
 }
 
 .markdown-body p {
@@ -449,7 +440,7 @@
 .markdown-body blockquote {
   margin: 0;
   padding: 0 1em;
-  color: var(--fgColor-muted);
+  color: var(--fgColor-secondary);
   border-left: 0.25em solid var(--borderColor-default);
 }
 
@@ -851,7 +842,7 @@
 
 .markdown-body code,
 .markdown-body tt {
-  @apply bg-neutral-100 text-blue-950 rounded relative;
+  @apply bg-neutral-100 text-blue-950 rounded relative dark:bg-night-inset dark:text-blue-300;
 
   padding: 0.2em 0.4em;
   margin: 0;
@@ -889,6 +880,25 @@
   margin-bottom: var(--base-size-16);
 }
 
+/* Shiki inlines the light styles and exposes dark styles as custom properties. */
+.dark .markdown-body .shiki,
+.dark .markdown-body .shiki span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+.dark .markdown-body .shiki {
+  background-color: var(--bgColor-code) !important;
+}
+
+.dark .markdown-body .shiki span {
+  /* Only use a dark background when Shiki sets one on the token. */
+  --shiki-dark-bg: initial;
+  background-color: var(--shiki-dark-bg, transparent) !important;
+}
+
 .markdown-body .shiki pre {
   margin-bottom: 0;
   word-break: normal;
@@ -902,12 +912,14 @@
   font-size: 85%;
   line-height: 1.45;
   color: var(--fgColor-default);
-  background-color: var(--bgColor-muted);
+  background-color: var(--bgColor-code);
   border-radius: 6px;
 }
 
 .markdown-body pre code,
 .markdown-body pre tt {
+  @apply dark:text-inherit;
+
   display: inline;
   max-width: auto;
   padding: 0;

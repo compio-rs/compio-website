@@ -45,9 +45,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          node scripts/collect-contributors.ts contributor-data.json.local
+          node contributors/collect.ts contributor-data.json.local
           rm -rf -- public/contributors
-          node scripts/render-contributors.ts contributor-data.json.local public/contributors
+          node contributors/render.ts contributor-data.json.local public/contributors
 
       - name: Commit and push contributor files
         env:

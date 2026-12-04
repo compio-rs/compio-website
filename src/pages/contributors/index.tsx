@@ -10,7 +10,7 @@ import FadeIn from '@/components/motion/fade-in'
 import { type Collection, profileDirectory } from '@/util/contributor'
 import { focusRing } from '@/util/focus-ring'
 import { fadeInOnView } from '@/util/motion/fade'
-import size from '../../../scripts/contributor-card-size.json'
+import size from '../../../contributors/card-size.json'
 
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const { width: cardWidth, ratioWidth, ratioHeight } = size

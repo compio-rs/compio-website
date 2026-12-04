@@ -677,10 +677,7 @@ function profileRecord(
 
 async function main(output: string) {
   const catalog: Catalog = JSON.parse(
-    await readFile(
-      new URL('./contributor-packages.json', import.meta.url),
-      'utf8',
-    ),
+    await readFile(new URL('./packages.json', import.meta.url), 'utf8'),
   )
   const {
     repositories: active,
@@ -742,7 +739,7 @@ async function main(output: string) {
   }
 }
 
-const usage = 'Usage: node scripts/collect-contributors.ts <output-json>'
+const usage = 'Usage: node contributors/collect.ts <output-json>'
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: { help: { type: 'boolean', short: 'h' } },

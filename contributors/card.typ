@@ -1,7 +1,22 @@
-#let profile = json(sys.inputs.at("profile", default: "contributor-card-preview.json"))
+#let profile = if "profile" in sys.inputs {
+  json(sys.inputs.profile)
+} else {
+  let profile = json("../public/contributors/george-miao/profile.json")
+  let first = profile.card.first
+  let login = lower(profile.login)
+  let rank = 1
+  for person in json("../public/contributors/collection.json").people {
+    let date = person.card.first
+    if date < first or (date == first and lower(person.login) < login) {
+      rank += 1
+    }
+  }
+  // Typst cannot load the remote avatar in the published profile.
+  profile + (avatar: none, contributorNumber: rank)
+}
 #let logo = image(sys.inputs.at("logo", default: "../assets/colored-with-text.svg"), height: 60pt)
 
-#let size = json("contributor-card-size.json")
+#let size = json("card-size.json")
 #let card-width = size.width * 1pt
 #let card-height = card-width * size.ratioHeight / size.ratioWidth
 #let card-inset = (x: 70pt, y: 66pt)

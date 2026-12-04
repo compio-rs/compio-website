@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 import { normalizePath, type Plugin } from 'vite'
-import size from '../../scripts/contributor-card-size.json'
+import size from '../../contributors/card-size.json'
 import { type Collection, profileDirectory } from '../util/contributor'
 import { render } from './render'
 import { appShell, siteImage, socialMetadata } from './social-metadata'

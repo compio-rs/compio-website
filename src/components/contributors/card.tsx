@@ -13,7 +13,7 @@ import {
 import { Link } from 'react-router-dom'
 import { type CardContributor, profileDirectory } from '@/util/contributor'
 import { focusRing } from '@/util/focus-ring'
-import size from '../../../scripts/contributor-card-size.json'
+import size from '../../../contributors/card-size.json'
 
 const month = new Intl.DateTimeFormat('en', {
   month: 'short',

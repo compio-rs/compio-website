@@ -28,5 +28,5 @@
       "content/*": ["content/*"]
     }
   },
-  "include": ["src", "scripts"]
+  "include": ["src", "contributors"]
 }

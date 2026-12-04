@@ -76,10 +76,10 @@ async function render(snapshot: Snapshot, output: string, work: string) {
     join(work, 'logo.svg'),
   )
   const layout = join(work, 'card.typ')
-  await copyFile(join(root, 'scripts', 'contributor-card.typ'), layout)
+  await copyFile(join(root, 'contributors', 'card.typ'), layout)
   await copyFile(
-    join(root, 'scripts', 'contributor-card-size.json'),
-    join(work, 'contributor-card-size.json'),
+    join(root, 'contributors', 'card-size.json'),
+    join(work, 'card-size.json'),
   )
 
   const seen = new Set<string>()
@@ -172,7 +172,7 @@ async function render(snapshot: Snapshot, output: string, work: string) {
 const [, , source, destination] = process.argv
 if (!source || !destination)
   throw new Error(
-    'Usage: node scripts/render-contributors.ts <input-json> <output-directory>',
+    'Usage: node contributors/render.ts <input-json> <output-directory>',
   )
 
 const snapshot: Snapshot = JSON.parse(await readFile(source, 'utf8'))

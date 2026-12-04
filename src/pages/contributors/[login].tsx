@@ -368,7 +368,7 @@ export default function ContributorProfile() {
   )
   const since = card.first.slice(0, 10)
   return (
-    <div className='contributor-fonts [--profile-inset:clamp(2rem,6vw,8rem)] px-[var(--profile-inset)] pt-4 pb-48'>
+    <div className='[--profile-inset:clamp(2rem,6vw,8rem)] px-[var(--profile-inset)] pt-4 pb-48'>
       <BackToTop />
       <motion.button
         type='button'

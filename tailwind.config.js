@@ -44,6 +44,7 @@ export default {
   theme: {
     fontFamily: {
       sans: ['DM Sans Variable', 'system-ui', 'sans-serif'],
+      heading: ['var(--font-heading)'],
       mono: ['var(--font-mono)'],
     },
 

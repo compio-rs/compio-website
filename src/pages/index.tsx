@@ -23,7 +23,7 @@ export default function Index() {
           className={cx(
             'px-4 sm:px-8 py-2 rounded-xl inline-block text-center',
             'text-[clamp(2.75rem,8vw,6rem)] tracking-tight',
-            'bg-blue-50/70 text-neutral-700 font-[900] leading-tight',
+            'bg-blue-50/70 text-neutral-700 font-sans font-[900] leading-tight',
           )}
         >
           Async IO, <span className='text-blue-700'>Completed</span>

@@ -82,7 +82,7 @@ export default function Contributors() {
   }
 
   return (
-    <Container className='contributor-fonts lg:px-[clamp(3rem,6vw,6rem)]'>
+    <Container className='lg:px-[clamp(3rem,6vw,6rem)]'>
       <DocumentHead
         title='Contributors'
         description='Meet the people who build Compio.'
@@ -98,7 +98,7 @@ export default function Contributors() {
               <br />
               behind <span className='block text-blue-700'>Compio</span>
             </h1>
-            <dl className='my-6 flex flex-wrap gap-x-6 gap-y-4 text-xs text-neutral-600 lg:my-9 lg:gap-x-9 [&_dd]:text-[1.75rem] [&_dd]:font-medium [&_dd]:leading-tight [&_dd]:tracking-tight [&_dd]:text-neutral-800 [&>div]:flex [&>div]:flex-col-reverse'>
+            <dl className='my-6 flex flex-wrap gap-x-6 gap-y-4 text-xs text-neutral-600 lg:my-9 lg:gap-x-9 [&_dd]:font-heading [&_dd]:text-[1.75rem] [&_dd]:font-medium [&_dd]:leading-tight [&_dd]:tracking-tight [&_dd]:text-neutral-800 [&>div]:flex [&>div]:flex-col-reverse'>
               <div>
                 <dt>contributors</dt>
                 <dd>{people.length}</dd>

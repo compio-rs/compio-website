@@ -12,14 +12,15 @@
 
 @layer base {
   :root {
-    --font-mono:
-      "source-code-pro", Menlo, Monaco, Consolas, "Courier New", monospace;
-  }
-}
-
-@layer components {
-  .contributor-fonts {
-    font-family: "Space Grotesk", system-ui, sans-serif;
+    --font-heading: "Space Grotesk", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
   }
 }

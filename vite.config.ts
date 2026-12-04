@@ -2,7 +2,11 @@ import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react-swc'
 import { defineConfig, type Plugin } from 'vite'
 import vitePluginFaviconsInject from 'vite-plugin-favicons-inject'
-import { contributorPages, markdownToHtml } from './src/build/vite-plugin'
+import {
+  contributorPages,
+  markdownToHtml,
+  sitemap,
+} from './src/build/vite-plugin'
 
 const site = process.env.SITE_URL ?? 'https://compio.rs'
 const favicon = 'assets/colored-bold.svg'
@@ -13,6 +17,8 @@ export default defineConfig({
     // Read the HTML template before markdownToHtml adds the home metadata.
     contributorPages(site),
     markdownToHtml(site),
+    // Use the canonical URLs emitted by both page plugins.
+    sitemap(site),
     react(),
   ],
   build: {

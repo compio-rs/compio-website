@@ -131,3 +131,45 @@ export function contributorPages(site: string): Plugin {
     },
   }
 }
+
+export function sitemap(site: string): Plugin {
+  const sitemapFile = 'sitemap.xml'
+  const sitemapUrl = new URL(`/${sitemapFile}`, site).href
+  return {
+    name: 'sitemap',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const urls = new Set<string>()
+        for (const page of Object.values(bundle)) {
+          if (page.type !== 'asset' || !page.fileName.endsWith('.html'))
+            continue
+          // The canonical link already escapes the characters that XML requires.
+          const url = /<link rel="canonical" href="([^"]+)">/.exec(
+            String(page.source),
+          )?.[1]
+          if (url) urls.add(url)
+        }
+        const entries = Array.from(urls)
+          .sort()
+          .map(url => `  <url><loc>${url}</loc></url>`)
+          .join('\n')
+        this.emitFile({
+          type: 'asset',
+          fileName: sitemapFile,
+          source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>
+`,
+        })
+        this.emitFile({
+          type: 'asset',
+          fileName: 'robots.txt',
+          source: `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`,
+        })
+      },
+    },
+  }
+}

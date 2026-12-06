@@ -1,0 +1,12 @@
+[package]
+name = "ch14-compat"
+version = "0.1.0"
+edition = "2024"
+
+# ANCHOR: deps
+[dependencies]
+compio = { version = "=0.20.0-beta.1", features = ["macros", "net", "io-compat"] }
+futures-util = { version = "0.3", features = ["io"] }
+tokio = { version = "1", features = ["io-util"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+# ANCHOR_END: deps

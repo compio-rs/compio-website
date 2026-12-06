@@ -1,0 +1,16 @@
+[workspace]
+members = [
+    "ch03-hello",
+    "ch04-buffers",
+    "ch05-spawning",
+    "ch06-framing",
+    "ch07-shared-state",
+    "ch08-channels",
+    "ch09-select-shutdown",
+    "ch10-multi-core",
+    "ch11-async-in-depth",
+    "ch12-tls",
+    "ch13-cyper",
+    "ch14-compat",
+]
+resolver = "3"

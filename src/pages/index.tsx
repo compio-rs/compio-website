@@ -43,11 +43,11 @@ export default function Index() {
             to={'https://docs.rs/compio'}
             // right={<Icon icon='solar:arrow-right-linear' />}
           >
-            API Reference
+            API Docs
           </LinkButton>
           <LinkButton
             className='bg-blue-950 text-white dark:bg-blue-300 dark:text-night-page dark:hover:bg-blue-200'
-            to={'/docs/preface'}
+            to={'/tutorial/overview'}
             right={<Icon icon='solar:arrow-right-linear' />}
           >
             Get Started

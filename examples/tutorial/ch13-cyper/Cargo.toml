@@ -1,0 +1,17 @@
+[package]
+name = "ch13-cyper"
+version = "0.1.0"
+edition = "2024"
+
+# ANCHOR: deps
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json"] }
+compio = { version = "=0.20.0-beta.1", features = ["macros", "fs", "net", "time"] }
+cyper = { version = "=0.10.0-beta.1", default-features = false, features = ["rustls"] }
+cyper-axum = "=0.10.0-beta.1"
+serde = { version = "1", features = ["derive"] }
+# ANCHOR_END: deps
+
+[dev-dependencies]
+flume = "0.12"
+tempfile = "3"

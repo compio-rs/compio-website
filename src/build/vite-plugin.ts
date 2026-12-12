@@ -10,8 +10,30 @@ import { appShell, siteImage, socialMetadata } from './social-metadata'
 
 const definePlugin = <A>(p: Plugin<A>) => p
 
+function redirectStub(targetPath: string): string {
+  const escaped = targetPath
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <meta http-equiv="refresh" content="0; url=${escaped}" />
+  <title>Redirecting… | Compio</title>
+  <script>location.replace(${JSON.stringify(targetPath)} + location.search + location.hash)</script>
+</head>
+<body>
+  <p>Redirecting to <a href="${escaped}">${escaped}</a>…</p>
+</body>
+</html>
+`
+}
+
 export function markdownToHtml(site: string) {
-  const docs = new Map<string, string | undefined>()
+  const pages = new Map<string, string | undefined>()
   let root: string
   return definePlugin({
     name: 'markdown-to-html',
@@ -19,11 +41,18 @@ export function markdownToHtml(site: string) {
       root = config.root
     },
     async transform(code, id) {
-      if (!id.endsWith('md')) return
-      const md = await render(code)
+      if (!id.endsWith('.md')) return
+      const md = await render(code, {
+        root,
+        addWatchFile: file => this.addWatchFile(file),
+      })
       const file = normalizePath(relative(root, id))
-      if (file.startsWith('content/docs/'))
-        docs.set(file.slice('content'.length, -'.md'.length), md.title)
+      if (
+        file.startsWith('content/tutorial/') ||
+        file.startsWith('content/reference/')
+      ) {
+        pages.set(file.slice('content'.length, -'.md'.length), md.title)
+      }
       return `export default {
         html: ${JSON.stringify(md.html)},
         title: ${JSON.stringify(md.title)}
@@ -56,17 +85,36 @@ export function markdownToHtml(site: string) {
             }),
           )
         index.source = page('/')
-        for (const [path, title] of docs) {
+        for (const [path, title] of pages) {
           this.emitFile({
             type: 'asset',
             fileName: `${path.slice(1)}.html`,
             source: page(path, title),
           })
+          // Emit static HTML redirect stubs for legacy /docs/* URLs (excluded from sitemap).
+          if (path.startsWith('/reference/')) {
+            const legacyFile = `docs/${path.slice('/reference/'.length)}.html`
+            this.emitFile({
+              type: 'asset',
+              fileName: legacyFile,
+              source: redirectStub(path),
+            })
+          }
         }
         this.emitFile({
           type: 'asset',
+          fileName: 'tutorial.html',
+          source: page('/tutorial/overview', pages.get('/tutorial/overview')),
+        })
+        this.emitFile({
+          type: 'asset',
+          fileName: 'reference.html',
+          source: page('/reference/preface', pages.get('/reference/preface')),
+        })
+        this.emitFile({
+          type: 'asset',
           fileName: 'docs.html',
-          source: page('/docs/preface', docs.get('/docs/preface')),
+          source: redirectStub('/reference/preface'),
         })
       },
     },

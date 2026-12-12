@@ -1,5 +1,7 @@
 import './index.css'
 
+import referenceSummary from 'content/reference/summary'
+import tutorialSummary from 'content/tutorial/summary'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import {
@@ -13,24 +15,37 @@ import ContentLayout from './components/base/content-layout'
 import Markdown from './components/base/markdown'
 import ErrorPage from './error'
 import Layout from './layout'
+import type { Section } from './util/section'
 
-const docs = import.meta.glob<Markdown>('../content/docs/**/*.md', {
+function buildContentRoutes(
+  files: Record<string, Markdown>,
+  summary: Section[],
+): RouteObject[] {
+  return Object.entries(files).map(([p, md]) => {
+    const path = p.replace('../content', '').replace('.md', '')
+
+    return {
+      path,
+      element: (
+        <ContentLayout path={path} summary={summary}>
+          <Markdown content={md} className='w-full' />
+        </ContentLayout>
+      ),
+    }
+  })
+}
+
+const tutorial = import.meta.glob<Markdown>('../content/tutorial/**/*.md', {
+  import: 'default',
+  eager: true,
+})
+const reference = import.meta.glob<Markdown>('../content/reference/**/*.md', {
   import: 'default',
   eager: true,
 })
 
-const docsRoutes: RouteObject[] = Object.entries(docs).map(([p, md]) => {
-  const path = p.replace('../content', '').replace('.md', '')
-
-  return {
-    path,
-    element: (
-      <ContentLayout path={path}>
-        <Markdown content={md} className='w-full' />
-      </ContentLayout>
-    ),
-  }
-})
+const tutorialRoutes = buildContentRoutes(tutorial, tutorialSummary)
+const referenceRoutes = buildContentRoutes(reference, referenceSummary)
 
 type Page = Pick<RouteObject, 'loader'> & {
   default: () => React.ReactNode
@@ -53,11 +68,25 @@ const router = createBrowserRouter([
     element: <Layout />,
     errorElement: <ErrorPage />,
     children: [
-      ...docsRoutes,
+      ...tutorialRoutes,
+      ...referenceRoutes,
       ...pagesRoutes,
       {
+        path: '/tutorial',
+        loader: () => redirect('/tutorial/overview'),
+      },
+      {
+        path: '/reference',
+        loader: () => redirect('/reference/preface'),
+      },
+      {
         path: '/docs',
-        loader: () => redirect('/docs/preface'),
+        loader: () => redirect('/reference/preface'),
+      },
+      {
+        path: '/docs/*',
+        loader: ({ params }) =>
+          redirect(`/reference/${params['*'] || 'preface'}`),
       },
     ],
   },

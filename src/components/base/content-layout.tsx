@@ -44,7 +44,7 @@ export default function ContentLayout({
             className={
               isSmall
                 ? undefined
-                : 'sticky top-[82px] max-h-[calc(100svh-82px)]'
+                : 'sticky top-[calc(var(--site-nav-height)+1rem)] max-h-[calc(100svh-var(--site-nav-height)-1rem)]'
             }
           />
         </Sidebar>

@@ -2,7 +2,7 @@
 
 It's time to bring **`mini-static`** to life! In this chapter we will combine `compio::net::TcpListener` and `compio::fs::File` to build a real, concurrent HTTP/1.1 static file server that streams files of any size from disk to network using constant memory.
 
-Enable the `net` feature on [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) in `Cargo.toml`:
+Enable the `net` feature on [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) in `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch05-spawning/Cargo.toml#deps
 ```
@@ -58,6 +58,11 @@ Let's trace what happens when a client requests a 500 MB video file:
 3. On each iteration, `file.read_at(buf, offset).await` fills the buffer asynchronously from disk, `returned.slice(..n)` creates a zero-copy owned view of just the bytes read, `stream.write_all(...)` writes them asynchronously to the socket, and `slice.into_inner()` returns our original 16 KiB `Vec<u8>` for the next iteration.
 4. Memory usage stays flat at ~16 KiB per active download, no matter how large the file is!
 
+Finally, add the two small helpers `parse_get_path` and `content_type` (you can inspect the complete runnable program in `examples/tutorial/ch05-spawning/src/main.rs`):
+
+```rust include=examples/tutorial/ch05-spawning/src/main.rs#helpers
+```
+
 ## Try it out
 
 Run the server and fetch a file with `curl`:
@@ -78,9 +83,9 @@ And run the automated test suite (which verifies 200 OK streaming, 404 handling,
 cargo test --locked --manifest-path examples/tutorial/Cargo.toml -p ch05-spawning
 ```
 
-## What's broken in our v1 server?
+## Limitations of this first server
 
-Our v1 server works for simple `curl` requests, but it has three serious real-world flaws:
+The server we just built in `ch05-spawning` works for simple `curl` requests, but it has three serious real-world flaws:
 
 1. **Single `stream.read(...)` assumption**: TCP is a byte stream, not a message protocol. A client's HTTP headers might arrive split across two TCP segments, or a browser using HTTP/1.1 keep-alive might send multiple requests back-to-back on the same socket.
 2. **Directory traversal vulnerability**: `root.join(rel)` blindly allows `GET /../../etc/passwd`!

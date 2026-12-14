@@ -2,7 +2,7 @@
 
 By now you've written completion-based file I/O, TCP servers, framed parsers, channels, timers, and multi-core dispatchers. Let's open the hood and understand *how* Compio bridges Rust's poll-based `Future` model to completion-based kernel APIs, and why every rule we learned (owned buffers, `BufResult`, cancellation safety, `file.close().await`) exists.
 
-Enable `macros`, `fs`, and `time` on [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) in `Cargo.toml`:
+Enable `macros`, `fs`, and `time` on [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) in `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch11-async-in-depth/Cargo.toml#deps
 ```

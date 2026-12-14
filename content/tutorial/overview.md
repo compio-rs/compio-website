@@ -2,8 +2,8 @@
 
 Welcome to the **Compio** tutorial! Over the next fourteen chapters, we will build **`mini-static`**, a real, concurrent, async HTTP/1.1 static file server, from scratch and step by step. Along the way you will learn Compio's core concepts, idioms, internals, and ecosystem.
 
-> [!WARNING] Pre-release Target (`compio = "=0.20.0-beta.1"`)
-> This tutorial targets the upcoming **Compio 0.20** release series, pinned to [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) (`=0.20.0-beta.1`, with [`cyper`](https://crates.io/crates/cyper/0.10.0-beta.1) `=0.10.0-beta.1` in the HTTP ecosystem chapter) so every snippet teaches the latest 0.20 APIs, including the new `IoBufExt` split and the `PollFd`-based `compio-tls` redesign. Beta APIs may still see minor adjustments before `0.20.0` stabilizes; every code block in this tutorial is compiled and tested automatically against the pinned workspace in `examples/tutorial/`.
+> [!WARNING] Pre-release Target (`compio = "=0.20.0-beta.2"`)
+> This tutorial targets the upcoming **Compio 0.20** release series, pinned to [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) (`=0.20.0-beta.2`) so every snippet teaches the latest 0.20 APIs, including the `IoBufExt` split, the `PollFd`-based `compio-tls` redesign, and native `io-compat-tokio` support. The HTTP ecosystem chapter (`examples/tutorial/ch13-cyper/`) currently stays pinned to `compio = "=0.20.0-beta.1"` alongside [`cyper`](https://crates.io/crates/cyper/0.10.0-beta.1) (`=0.10.0-beta.1`) until `cyper` publishes a `beta.2`-compatible release. Beta APIs may still see minor adjustments before `0.20.0` stabilizes; every code block in this tutorial is compiled and tested automatically against the pinned examples in `examples/tutorial/`.
 
 ## What is Compio?
 

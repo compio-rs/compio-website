@@ -7,7 +7,7 @@ Eventually, though, you will encounter two scaling limits:
 1. **CPU-bound work** (hashing files for `ETag`s, gzip/zstd compression, image resizing, TLS handshakes at high volume) blocks the event loop if executed directly inside an async task.
 2. **Multi-core throughput**: to use all CPU cores on a server, you want one Compio runtime per core.
 
-Compio gives you clean, explicit tools for both! Enable `dispatcher` and `sync` on [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) alongside [`futures-util`](https://crates.io/crates/futures-util/0.3.34) in `Cargo.toml`:
+Compio gives you clean, explicit tools for both! Enable `dispatcher` and `sync` on [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) alongside [`futures-util`](https://crates.io/crates/futures-util/0.3.34) in `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch10-multi-core/Cargo.toml#deps
 ```

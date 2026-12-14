@@ -2,8 +2,8 @@
 
 Before writing any code, let's make sure your Rust toolchain is ready and create a fresh Cargo project for `mini-static`.
 
-> [!WARNING] Pre-release Version Pinning (`=0.20.0-beta.1`)
-> Because we are targeting a pre-release (`0.20.0-beta.1`), always pin the exact version with `=` in `Cargo.toml` (for example `compio = { version = "=0.20.0-beta.1", ... }`). In Cargo's SemVer rules, a plain `"0.20.0-beta.1"` requirement also matches newer betas (`0.20.0-beta.2`, etc.), which can introduce breaking pre-release changes. All verified examples in `examples/tutorial/` commit `Cargo.lock` and are checked with `cargo test --locked`.
+> [!WARNING] Pre-release Version Pinning (`=0.20.0-beta.2`)
+> Because we are targeting a pre-release (`0.20.0-beta.2`), always pin the exact version with `=` in `Cargo.toml` (for example `compio = { version = "=0.20.0-beta.2", ... }`). In Cargo's SemVer rules, a plain `"0.20.0-beta.2"` requirement also matches newer betas (`0.20.0-beta.3`, etc.), which can introduce breaking pre-release changes. All verified examples in `examples/tutorial/` commit `Cargo.lock` and are checked with `cargo test --locked`.
 
 ## 1. Install Rust
 
@@ -23,7 +23,7 @@ cargo new mini-static
 cd mini-static
 ```
 
-Open `Cargo.toml` and add [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) with the `macros` and `fs` features to start:
+Open `Cargo.toml` and add [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) with the `macros` and `fs` features to start:
 
 ```toml include=examples/tutorial/ch03-hello/Cargo.toml#deps
 ```
@@ -47,7 +47,7 @@ Here are the features we will enable progressively throughout the tutorial:
 | `dispatcher` | Multi-threaded `Dispatcher` managing worker runtimes | Scaling Across Cores |
 | `sync` | Makes sockets/files `Send` for cross-thread dispatch | Scaling Across Cores |
 | `rustls`, `ring` | `compio::tls` backed by `rustls` + `ring` | TLS (HTTPS) |
-| `io-compat` | `AsyncStream` (`futures_util::io`) and `SyncStream` (`std::io`) | Compatibility |
+| `io-compat-tokio` | `AsyncStream` (`futures_util::io`), `tokio::io` traits, and `SyncStream` (`std::io`) | Compatibility |
 
 > [!TIP] Coming from Tokio?
 > Tokio offers a `features = ["full"]` shortcut; Compio similarly has `features = ["all"]`, but for real applications it is better to enable only what you use, especially because `all` pulls in multiple TLS stacks, QUIC, and WebSocket dependencies.
@@ -58,7 +58,7 @@ You don't need any platform-specific code to follow this tutorial. Compio automa
 
 - **Linux**: Uses `io_uring` by default (requires Linux kernel 5.6+). If you need to support older kernels or containers where `io_uring` syscalls are blocked by `seccomp` (common in some Docker defaults), enable the `polling` feature alongside `io-uring` so Compio automatically falls back to `epoll`:
   ```toml
-  compio = { version = "=0.20.0-beta.1", features = ["macros", "fs", "polling"] }
+  compio = { version = "=0.20.0-beta.2", features = ["macros", "fs", "polling"] }
   ```
 - **Windows**: Uses IOCP natively with zero extra configuration.
 - **macOS & BSDs**: Automatically uses the `polling` driver (`kqueue`), offloading blocking filesystem calls to Compio's internal thread pool behind the scenes.
@@ -69,6 +69,7 @@ Every chapter from here on is backed by a standalone, tested crate under `exampl
 
 ```bash
 cargo test --locked --manifest-path examples/tutorial/Cargo.toml
+cargo test --locked --manifest-path examples/tutorial/ch13-cyper/Cargo.toml
 ```
 
 Now let's write our first Compio program in [Hello Compio](/tutorial/hello-compio).

@@ -10,7 +10,7 @@ members = [
     "ch10-multi-core",
     "ch11-async-in-depth",
     "ch12-tls",
-    "ch13-cyper",
     "ch14-compat",
 ]
+exclude = ["ch13-cyper"]
 resolver = "3"

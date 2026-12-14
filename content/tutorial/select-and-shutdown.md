@@ -6,7 +6,7 @@ Real network servers must handle **time** and **lifecycle** cleanly:
 2. **Periodic background work**: cached files in Chapter 7 stay cached forever unless a background task evicts stale entries.
 3. **Graceful shutdown**: pressing `Ctrl-C` should stop accepting new connections, let in-flight requests finish (up to a deadline), stop background tasks, and flush every queued access log to disk before exiting.
 
-Enable the `time` and `signal` features on [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) alongside [`flume`](https://crates.io/crates/flume/0.12.0) and [`futures-util`](https://crates.io/crates/futures-util/0.3.34) in `Cargo.toml`:
+Enable the `time` and `signal` features on [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) alongside [`flume`](https://crates.io/crates/flume/0.12.0) and [`futures-util`](https://crates.io/crates/futures-util/0.3.34) in `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch09-select-shutdown/Cargo.toml#deps
 ```

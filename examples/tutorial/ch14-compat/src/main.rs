@@ -25,14 +25,13 @@ pub async fn echo_with_futures_io(stream: TcpStream) -> io::Result<String> {
 
 // ANCHOR: tokio_compat
 /// Bridges a `compio::net::TcpStream` to `tokio::io::{AsyncRead, AsyncWrite}`
-/// via `PollFd` + `tokio_util::compat`, with no Tokio runtime required!
+/// directly via `PollFd` (`io-compat-tokio`), with no Tokio runtime required!
 pub async fn read_line_with_tokio_io(stream: TcpStream) -> io::Result<String> {
     use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-    use tokio_util::compat::FuturesAsyncReadCompatExt;
 
-    // `into_poll_fd()` implements `futures_util::io::{AsyncRead, AsyncWrite}`,
-    // and `.compat()` adapts it to `tokio::io::{AsyncRead, AsyncWrite}`.
-    let tokio_stream = stream.into_poll_fd()?.compat();
+    // With `io-compat-tokio` enabled, `PollFd` (and `AsyncStream`) implements
+    // `tokio::io::{AsyncRead, AsyncWrite}` directly.
+    let tokio_stream = stream.into_poll_fd()?;
     let mut reader = BufReader::new(tokio_stream);
     let mut line = String::new();
     reader.read_line(&mut line).await?;

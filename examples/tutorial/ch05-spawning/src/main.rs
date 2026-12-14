@@ -108,6 +108,7 @@ async fn stream_file(
 }
 // ANCHOR_END: stream_file
 
+// ANCHOR: helpers
 fn parse_get_path(request: &str) -> Option<&str> {
     let mut parts = request.lines().next()?.split_whitespace();
     let method = parts.next()?;
@@ -124,6 +125,7 @@ fn content_type(path: &Path) -> &'static str {
         _ => "text/plain; charset=utf-8",
     }
 }
+// ANCHOR_END: helpers
 
 // ANCHOR: main
 #[compio::main]

@@ -5,7 +5,7 @@ edition = "2024"
 
 # ANCHOR: deps
 [dependencies]
-compio = { version = "=0.20.0-beta.1", features = ["macros", "fs"] }
+compio = { version = "=0.20.0-beta.2", features = ["macros", "fs"] }
 # ANCHOR_END: deps
 
 [dev-dependencies]

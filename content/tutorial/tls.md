@@ -3,9 +3,9 @@
 Now let's upgrade `mini-static` to serve files over **HTTPS** using `compio::tls` backed by `rustls`.
 
 > [!WARNING] Compio 0.20 TLS API Change
-> Starting in **Compio 0.20 (`0.20.0-beta.1`)**, `compio-tls` was redesigned to operate directly on **`futures_util::io::{AsyncRead, AsyncWrite} + Unpin`** streams (such as a `PollFd` produced by `TcpStream::into_poll_fd()`), rather than wrapping `compio::io::{AsyncRead, AsyncWrite}` through an internal `SyncStream` buffer. This eliminates redundant double buffering for TLS records and integrates cleanly with `futures-rustls` and `h2`. If you are on Compio 0.19, see the legacy behavior in [TLS Reference](/reference/compio/tls).
+> Starting in **Compio 0.20**, `compio-tls` was redesigned to operate directly on **`futures_util::io::{AsyncRead, AsyncWrite} + Unpin`** streams (such as a `PollFd` produced by `TcpStream::into_poll_fd()`), rather than wrapping `compio::io::{AsyncRead, AsyncWrite}` through an internal `SyncStream` buffer. This eliminates redundant double buffering for TLS records and integrates cleanly with `futures-rustls` and `h2`. If you are on Compio 0.19, see the legacy behavior in [TLS Reference](/reference/compio/tls).
 
-Enable `rustls` and `ring` on [`compio`](https://crates.io/crates/compio/0.20.0-beta.1), add [`futures-util`](https://crates.io/crates/futures-util/0.3.34) with its `io` feature, and add [`rcgen`](https://crates.io/crates/rcgen/0.14.11) so our example can generate a self-signed certificate for `localhost`:
+Enable `rustls` and `ring` on [`compio`](https://crates.io/crates/compio/0.20.0-beta.2), add [`futures-util`](https://crates.io/crates/futures-util/0.3.34) with its `io` feature, and add [`rcgen`](https://crates.io/crates/rcgen/0.14.11) so our example can generate a self-signed certificate for `localhost`:
 
 ```toml include=examples/tutorial/ch12-tls/Cargo.toml#deps
 ```
@@ -35,7 +35,7 @@ Look how naturally both worlds compose inside one async task:
 - **Disk file I/O**: `File::open(&file_path).await` -> `file.read_to_end_at(...)` using true completion-based async file I/O!
 
 > [!TIP] Coming from Tokio?
-> In Tokio you typically pair `tokio::net::TcpStream` with `tokio-rustls::TlsAcceptor`. In Compio 0.20, the pattern is just as concise: call `stream.into_poll_fd()?` once on the accepted `TcpStream`, hand it to `compio::tls::TlsAcceptor::accept`, and read/write the returned `TlsStream` via `futures_util::io` (or `tokio::io` in `0.20.0-beta.2+` with `io-compat-tokio`).
+> In Tokio you typically pair `tokio::net::TcpStream` with `tokio-rustls::TlsAcceptor`. In Compio 0.20, the pattern is just as concise: call `stream.into_poll_fd()?` once on the accepted `TcpStream`, hand it to `compio::tls::TlsAcceptor::accept`, and read/write the returned `TlsStream` via `futures_util::io` (or directly via `tokio::io` with the `io-compat-tokio` feature).
 
 ## 3. Testing with `TlsConnector`
 

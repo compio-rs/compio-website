@@ -6,7 +6,7 @@ Compio's native I/O traits (`compio::io::{AsyncRead, AsyncWrite, AsyncReadAt, As
 2. **`tokio::io::{AsyncRead, AsyncWrite}`** (libraries like `h2`, `tokio-util`, or protocol parsers built on Tokio's I/O traits, without running a Tokio runtime!)
 3. **`std::io::{Read, Write}`** (synchronous parsers, compressors, or serializers)
 
-Compio provides dedicated adapters for all three via the `io-compat` feature and `PollFd`. Add [`compio`](https://crates.io/crates/compio/0.20.0-beta.1), [`futures-util`](https://crates.io/crates/futures-util/0.3.34), [`tokio`](https://crates.io/crates/tokio/1.54.1), and [`tokio-util`](https://crates.io/crates/tokio-util/0.7.20) to `Cargo.toml`:
+Compio provides dedicated adapters for all three via the `io-compat-tokio` (and `io-compat`) features and `PollFd`. Add [`compio`](https://crates.io/crates/compio/0.20.0-beta.2), [`futures-util`](https://crates.io/crates/futures-util/0.3.34), and [`tokio`](https://crates.io/crates/tokio/1.54.1) to `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch14-compat/Cargo.toml#deps
 ```
@@ -29,13 +29,10 @@ If you only need one direction (for example wrapping a `Cursor<File>`), Compio a
 
 Many Rust crates depend only on the `tokio::io::{AsyncRead, AsyncWrite}` traits; they do **not** require Tokio's reactor or scheduler!
 
-On `compio = "=0.20.0-beta.1"`, you can convert a `TcpStream` via `into_poll_fd()?` (which implements `futures_util::io::{AsyncRead, AsyncWrite} + Unpin`) and adapt it with `tokio_util::compat::FuturesAsyncReadCompatExt::compat()`. This lets you use `tokio::io::BufReader`, `read_line`, `AsyncWriteExt`, or any `tokio::io`-based library directly inside `#[compio::main]`:
+With the **`io-compat-tokio`** feature enabled on `compio = "=0.20.0-beta.2"`, Compio implements `tokio::io::{AsyncRead, AsyncWrite}` directly on `PollFd`, `AsyncStream`, `AsyncReadStream`, `AsyncWriteStream`, and `TlsStream`. Converting a `TcpStream` via `into_poll_fd()?` lets you use `tokio::io::BufReader`, `read_line`, `AsyncWriteExt`, or any `tokio::io`-based library directly inside `#[compio::main]`:
 
 ```rust include=examples/tutorial/ch14-compat/src/main.rs#tokio_compat
 ```
-
-> [!TIP] Even simpler in `compio 0.20.0-beta.2+`
-> Starting in `0.20.0-beta.2`, Compio adds the **`io-compat-tokio`** feature, which implements `tokio::io::{AsyncRead, AsyncWrite}` directly on `AsyncStream`, `AsyncReadStream`, `AsyncWriteStream`, `PollFd`, and `TlsStream`, removing the need for `tokio-util`'s `.compat()` wrapper completely!
 
 ## 3. Driving synchronous `std::io` consumers with `SyncStream`
 

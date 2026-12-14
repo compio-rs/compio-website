@@ -19,7 +19,7 @@ In this tutorial we use **[`flume`](https://crates.io/crates/flume/0.12.0)** (wh
 - Works identically within a single Compio runtime *and* across multiple OS threads
 - Supports MPSC and MPMC with clean bounded backpressure
 
-Add [`flume`](https://crates.io/crates/flume/0.12.0) alongside [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) and [`futures-util`](https://crates.io/crates/futures-util/0.3.34) in `Cargo.toml`:
+Add [`flume`](https://crates.io/crates/flume/0.12.0) alongside [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) and [`futures-util`](https://crates.io/crates/futures-util/0.3.34) in `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch08-channels/Cargo.toml#deps
 ```

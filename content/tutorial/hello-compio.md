@@ -61,8 +61,16 @@ There are three things here that will immediately jump out if you have used `std
    ```
    You can destructure it with `let BufResult(res, buffer) = ...` and propagate `res?`, or handle both the result and buffer directly with `match` or `if let`.
 
-> [!NOTE] What about `buf_try!`?
-> Compio also provides a `compio::buf::buf_try!` macro for this kind of `BufResult` error handling. It is not magic: under the hood it is just a `match` on `BufResult` that returns early on `Err` and extracts `(val, buf)` on `Ok`. Throughout this tutorial we write the destructuring and `match` explicitly so every ownership transfer stays obvious.
+> [!NOTE] What about `buf_try!` and nightly `?`?
+> Compio provides a `compio::buf::buf_try!` macro for `BufResult` error handling on stable Rust. It is not magic: under the hood it is just a `match` on `BufResult` that returns early on `Err` and extracts `(val, buf)` on `Ok`.
+>
+> If you are on a nightly Rust toolchain and enable the `nightly` (or `try_trait_v2`) feature on `compio`, `BufResult` also implements Rust's unstable `Try` trait so you can use `?` directly:
+>
+> ```rust
+> let (read, buffer) = file.read_to_end_at(Vec::with_capacity(1024), 0).await?;
+> ```
+>
+> Inside a function returning `BufResult<T, B>`, `?` propagates both the error and the buffer; inside a function returning `Result<T, E>` (such as `std::io::Result<()>`), `?` propagates the error and discards the buffer. Throughout this tutorial we stay on stable Rust and write the destructuring and `match` explicitly so every ownership transfer stays obvious.
 
 > [!TIP] Coming from Tokio?
 > In Tokio, `tokio::fs::File::read_to_end(&mut buf)` borrows `&mut Vec<u8>` and copies data through a blocking thread-pool worker behind the scenes. In Compio, `file.read_to_end_at(buf, 0)` takes ownership of `buf`, hands it straight to `io_uring` / IOCP, and returns `(bytes_read, buf)` inside a `BufResult`.
@@ -75,8 +83,8 @@ file.close().await?;
 
 Unlike synchronous Rust where `Drop` closes a file descriptor immediately, closing a file descriptor in completion-based I/O is asynchronous too, because other tasks or cancelled operations might still reference the handle in the kernel.
 
-- Calling `file.close().await?` waits for all in-flight operations on that file to finish, closes the handle asynchronously, and surfaces any close-time I/O errors (such as delayed write errors on networked filesystems).
-- If you simply drop a `File` without calling `close()`, Compio still safely defers closing the underlying descriptor until in-flight operations complete. Dropping is always memory-safe, though you won't observe any close error.
+- Calling `file.close().await?` waits for all clones and in-flight operations on that file to finish, closes the handle asynchronously, and surfaces any close-time I/O errors (such as delayed write errors on networked filesystems).
+- You can drop a `File` without calling `close()`, but if there are still clones or pending I/O operations running, dropping may not close the underlying file descriptor immediately (and you won't observe any close-time error). Prefer calling `file.close().await?` explicitly when you want deterministic cleanup and error reporting.
 
 ## Testing our helper
 

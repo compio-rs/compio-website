@@ -9,7 +9,7 @@ In this chapter we will cover:
 - Handling errors and recovering buffers cleanly with `BufResult`
 - Positional I/O (`AsyncReadAt` / `AsyncWriteAt`) vs stream I/O (`AsyncRead` / `AsyncWrite`), `Cursor`, and `BufReader`
 
-Add the `bytes` feature on [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) in `Cargo.toml` if you also want `bytes::Bytes` / `BytesMut` buffer support:
+Add the `bytes` feature on [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) in `Cargo.toml` if you also want `bytes::Bytes` / `BytesMut` buffer support:
 
 ```toml include=examples/tutorial/ch04-buffers/Cargo.toml#deps
 ```
@@ -40,7 +40,7 @@ Every completion I/O call follows the same ownership cycle:
   <text x="229" y="50" text-anchor="middle" class="label">move buf</text>
   <rect x="280" y="22" width="180" height="76" class="box" />
   <text x="370" y="54" text-anchor="middle" class="title">2. Kernel I/O</text>
-  <text x="370" y="75" text-anchor="middle" class="mono">writes into spare cap</text>
+  <text x="370" y="75" text-anchor="middle" class="mono">writes from index 0</text>
   <line x1="460" y1="60" x2="550" y2="60" class="arrow" />
   <text x="505" y="50" text-anchor="middle" class="label">completion</text>
   <rect x="556" y="22" width="168" height="76" class="accent" />
@@ -54,9 +54,12 @@ Every completion I/O call follows the same ownership cycle:
 Two core traits in `compio::buf` model owned buffers:
 
 - **`IoBuf`**: an immutable, owned buffer ready to be *written out* to a file or socket (implemented for `Vec<u8>`, `String`, `&'static [u8]`, `&'static str`, `Box<[u8]>`, `bytes::Bytes`, `Slice<B>`, etc.).
-- **`IoBufMut`**: a mutable, owned buffer with spare capacity ready to be *read into* from a file or socket (implemented for `Vec<u8>`, `Box<[u8]>`, `bytes::BytesMut`, `Slice<B>`, etc.).
+- **`IoBufMut`**: a mutable, owned buffer whose backing capacity (including uninitialized bytes) can be *read into* from a file or socket (implemented for `Vec<u8>`, `Box<[u8]>`, `bytes::BytesMut`, `Slice<B>`, etc.).
 
-Notice an important optimization with `Vec<u8>`: **`read` / `read_at` write into the buffer's uninitialized capacity and update its length for you.** You should allocate with `Vec::with_capacity(4096)` instead of `vec![0u8; 4096]` to avoid zero-filling memory the kernel is about to overwrite.
+Notice how `AsyncRead::read` and `AsyncReadAt::read_at` interact with `Vec<u8>`:
+
+- **`read` and `read_at` write starting from index `0` across the buffer's full capacity** (both initialized and uninitialized bytes), overwriting any existing content. If you want to append into only the uninitialized tail without overwriting `0..len`, use `AsyncReadExt::append` (or pass `buf.uninit()`).
+- **After reading `n` bytes, Compio advances `len` only upward (`SetLenExt::advance_to(n)`)—it never shrinks `len`.** Allocating with `Vec::with_capacity(4096)` starts at `len == 0` without zero-filling, so `buf.len()` equals `n` after the read. If you instead pass `vec![0u8; 4096]`, `buf.len()` stays `4096` even on a short read of `n < 4096` bytes.
 
 > [!NOTE] Avoid fixed-size stack arrays (`[u8; N]`) as buffers
 > Although `[u8; N]` implements `IoBuf`, passing it by value copies the entire array on every move. Always prefer heap-backed buffers like `Vec<u8>`, `Box<[u8]>`, or `Bytes` whose moves are just a pointer + length.
@@ -71,7 +74,7 @@ Because every `read_at` hands your `Vec<u8>` right back, looping over a file of 
 Look closely at `buf.clear()` at the top of each iteration:
 
 - `AsyncRead::read` and `AsyncReadAt::read_at` write into the buffer starting from index `0` up to `capacity()`.
-- Calling `buf.clear()` resets `len` to `0` while keeping the 4 KiB heap allocation intact.
+- Calling `buf.clear()` resets `len` to `0` while keeping the 4 KiB heap allocation intact, so `advance_to(n)` sets `buf.len()` to the exact byte count of the next read instead of keeping a larger length from an earlier iteration.
 - When `n == 0`, we hit EOF and break out of the loop.
 
 ## Slicing owned buffers with `IoBufExt::slice`
@@ -98,7 +101,7 @@ Let's see this in a complete zero-reallocation `copy_file` function:
 > };
 > ```
 >
-> Writing explicit `match`, `if let`, or `let BufResult(res, buf)` works identically and keeps every ownership transfer visible.
+> Writing explicit `match`, `if let`, or `let BufResult(res, buf)` works identically and keeps every ownership transfer visible. On nightly Rust with the `nightly` (or `try_trait_v2`) feature enabled, you can also apply `?` directly to a `BufResult`.
 
 > [!NOTE] Why `IoBufExt`?
 > Starting in **Compio 0.20**, `IoBuf` and `IoBufMut` were made `dyn`-compatible, and generic helper methods like `.slice(...)` moved onto the extension traits `compio::buf::IoBufExt` and `compio::buf::IoBufMutExt`. If the compiler tells you `no method named slice found`, import `compio::buf::IoBufExt`.

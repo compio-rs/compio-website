@@ -7,7 +7,7 @@ In Chapter 5 we called `stream.read(Vec::with_capacity(4096)).await` once and ho
 
 Converting a raw byte stream into discrete structured messages is called **framing**. Compio provides a first-class completion-based framing engine in **`compio::io::framed::Framed`**, which turns any `AsyncRead` into a `futures_util::Stream` and any `AsyncWrite` into a `futures_util::Sink`.
 
-Add [`futures-util`](https://crates.io/crates/futures-util/0.3.34) alongside [`compio`](https://crates.io/crates/compio/0.20.0-beta.1) in `Cargo.toml`:
+Add [`futures-util`](https://crates.io/crates/futures-util/0.3.34) alongside [`compio`](https://crates.io/crates/compio/0.20.0-beta.2) in `Cargo.toml`:
 
 ```toml include=examples/tutorial/ch06-framing/Cargo.toml#deps
 ```

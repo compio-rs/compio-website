@@ -1,14 +1,19 @@
 import { Icon } from '@iconify/react'
 import cx from 'classix'
-import summary from 'content/docs/summary'
 import { Link } from 'react-router-dom'
-import { flatten } from '@/util/section'
+import { flatten, type Section } from '@/util/section'
 
-export default function ContentFooter({ path }: { path: string }) {
+export default function ContentFooter({
+  path,
+  summary,
+}: {
+  path: string
+  summary: Section[]
+}) {
   const all = flatten(summary).filter(([, p]) => p)
-  const index = all.findIndex(([, p]) => path.endsWith(p as string))
-  const prev = index === 0 ? null : all[index - 1]
-  const next = index === all.length - 1 ? null : all[index + 1]
+  const index = all.findIndex(([, p]) => p === path)
+  const prev = index <= 0 ? null : all[index - 1]
+  const next = index === -1 || index === all.length - 1 ? null : all[index + 1]
 
   return (
     <footer

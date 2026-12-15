@@ -1,7 +1,13 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "files": {
-    "includes": ["**", "!!dist", "!!public/contributors", "!!.direnv"]
+    "includes": [
+      "**",
+      "!!dist",
+      "!!public/contributors",
+      "!!.direnv",
+      "!!examples/tutorial/target"
+    ]
   },
   "linter": {
     "rules": {

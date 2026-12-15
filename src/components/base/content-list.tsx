@@ -1,7 +1,6 @@
 import cx from 'classix'
 import { NavLink } from 'react-router-dom'
-import { isPage, isSubSect } from '@/util/section'
-import type { Page, Section } from '../../../content/docs/summary'
+import { isPage, isSubSect, type Page, type Section } from '@/util/section'
 
 function Triage({
   section,

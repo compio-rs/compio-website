@@ -113,8 +113,11 @@ export default function Nav() {
             '*:transition-colors hover:*:text-neutral-900 dark:hover:*:text-night-primary',
           )}
         >
-          <NavLink to='/docs' className={active}>
-            Docs
+          <NavLink to='/tutorial' className={active}>
+            Tutorial
+          </NavLink>
+          <NavLink to='/reference' className={active}>
+            Reference
           </NavLink>
           <NavLink to='/contributors' className={active}>
             Contributors

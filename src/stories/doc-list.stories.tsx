@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import summary from 'content/docs/summary'
+import referenceSummary from 'content/reference/summary'
+import tutorialSummary from 'content/tutorial/summary'
 import ContentList from '@/components/base/content-list'
 
 const meta: Meta<typeof ContentList> = {
@@ -8,9 +9,15 @@ const meta: Meta<typeof ContentList> = {
 
 type Story = StoryObj<typeof ContentList>
 
-export const Primary: Story = {
+export const Reference: Story = {
   args: {
-    list: summary,
+    list: referenceSummary,
+  },
+}
+
+export const Tutorial: Story = {
+  args: {
+    list: tutorialSummary,
   },
 }
 

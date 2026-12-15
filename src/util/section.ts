@@ -1,4 +1,7 @@
-import type { Page, Section } from 'content/docs/summary'
+export type Title = string
+export type Path = string
+export type Page = [Title, Path | null]
+export type Section = Page | [Page, Section[]] | Section[]
 
 export function isPage(section: Section): section is Page {
   return typeof section[0] === 'string'

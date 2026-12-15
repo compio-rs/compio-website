@@ -11,7 +11,7 @@ export default function Container({
   return (
     <div
       className={cx(
-        'max-w-screen-2xl mx-auto py-4 px-8',
+        'max-w-screen-2xl mx-auto py-4 px-5 sm:px-8',
         isMain && 'pb-48',
         className,
       )}

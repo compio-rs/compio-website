@@ -1,5 +1,5 @@
 import cx from 'classix'
-import { motion, type Variant } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
@@ -17,6 +17,8 @@ export type SidebarProps = {
   expand?: boolean
 }
 
+const inertPanel = { inert: '' }
+
 export default function Sidebar({
   children,
   from = 'left',
@@ -31,17 +33,24 @@ export default function Sidebar({
 
   useEffect(() => setOpen(false), [location, setOpen])
 
-  const shared: Variant = {
-    width,
-    [from]: `-${width}`,
-    position: 'fixed',
-    top,
-    bottom: 0,
-  }
+  const closedX = from === 'left' ? '-100%' : '100%'
 
   const sidebar = (
     <motion.aside
+      {...(expand || isOpen ? undefined : inertPanel)}
+      initial={false}
       animate={animate}
+      style={
+        expand
+          ? undefined
+          : {
+              position: 'fixed',
+              top,
+              bottom: 0,
+              width,
+              [from]: 0,
+            }
+      }
       className={cx(
         'z-20',
         expand
@@ -51,19 +60,15 @@ export default function Sidebar({
       variants={{
         expand: {
           x: 0,
-          position: 'relative',
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
+          pointerEvents: 'auto',
         },
         closed: {
-          x: 0,
-          ...shared,
+          x: closedX,
+          pointerEvents: 'none',
         },
         open: {
-          x: from === 'left' ? width : `-${width}`,
-          ...shared,
+          x: 0,
+          pointerEvents: 'auto',
         },
       }}
       transition={{
@@ -78,6 +83,7 @@ export default function Sidebar({
 
   const backdrop = (
     <motion.div
+      initial={false}
       className='fixed inset-x-0 bottom-0 z-20 bg-neutral-800/80 dark:bg-black/80'
       onClick={e => {
         setOpen(false)
@@ -92,7 +98,6 @@ export default function Sidebar({
       animate={animate}
       style={{
         top,
-        opacity: 0,
       }}
       variants={{
         open: {

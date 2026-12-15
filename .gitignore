@@ -27,3 +27,4 @@ dist-ssr
 .direnv/
 *storybook.log
 .wrangler/
+examples/tutorial/target/

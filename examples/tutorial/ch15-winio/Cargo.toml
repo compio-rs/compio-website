@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "ch15-winio"
+version = "0.1.0"
+edition = "2024"
+
+# ANCHOR: deps
+[dependencies]
+compio = { version = "=0.20.0-beta.2", default-features = false, features = ["runtime", "fs", "polling"] }
+winio = { version = "=0.13.0-beta.4", default-features = false, features = ["gtk", "win32", "app-kit", "compio-compat"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk4 = "0.11"
+# ANCHOR_END: deps

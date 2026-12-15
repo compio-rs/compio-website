@@ -23,6 +23,7 @@ const ecosystem: Section[] = [
   ['TLS (HTTPS)', '/tutorial/tls'],
   ['HTTP Ecosystem: Cyper & Axum', '/tutorial/cyper'],
   ['Ecosystem Compatibility', '/tutorial/compat'],
+  ['Native GUIs with Winio', '/tutorial/winio'],
 ]
 
 const summary: Section[] = [

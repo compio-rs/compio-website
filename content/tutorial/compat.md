@@ -52,12 +52,4 @@ Sometimes you have a synchronous parser or library (for example a decoder or com
 cargo test --locked --manifest-path examples/tutorial/Cargo.toml -p ch14-compat
 ```
 
-## Where to go from here
-
-Congratulations! You've gone from reading your first file with `BufResult` all the way through building, framing, caching, logging, timing out, gracefully shutting down, scaling, encrypting, and integrating **`mini-static`** with the wider Rust ecosystem.
-
-Here are great next stops:
-
-- **[Compio Reference](/reference/preface)**: deep-dive architecture docs covering `compio-driver` (`io_uring`, IOCP, `polling`), pipes, signals, processes, WebSockets, `cyper`, and `winio` (Compio's native cross-platform async GUI framework).
-- **[API Docs on docs.rs](https://docs.rs/compio)**: full crate-level API documentation and feature flags.
-- **Community**: join the discussion on [GitHub](https://github.com/compio-rs/compio) or [Telegram](https://t.me/compio_rs).
+Next, use the same runtime integration idea to build a searchable source viewer in [Native GUIs with Winio](/tutorial/winio).

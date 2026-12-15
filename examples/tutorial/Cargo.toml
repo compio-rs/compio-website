@@ -12,5 +12,5 @@ members = [
     "ch12-tls",
     "ch14-compat",
 ]
-exclude = ["ch13-cyper"]
+exclude = ["ch13-cyper", "ch15-winio"]
 resolver = "3"

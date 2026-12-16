@@ -80,7 +80,7 @@ function Item({
         className={({ isActive }) =>
           cx(
             className,
-            'hover:text-blue-900 dark:hover:text-blue-300 transition-colors relative',
+            'hover:text-blue-900 dark:hover:text-blue-300 motion-safe:transition-colors relative',
             isActive && '!text-blue-900 dark:!text-blue-300 font-bold',
             isActive &&
               level === 3 &&
@@ -112,7 +112,7 @@ export default function ContentList({
     <div
       className={cx(
         className,
-        'p-2 pr-6 text-sm font-medium overflow-y-auto scroll-smooth',
+        'p-2 pr-6 text-sm font-medium overflow-y-auto motion-safe:scroll-smooth',
       )}
       {...rest}
     >

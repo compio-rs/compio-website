@@ -1404,10 +1404,15 @@
   border-radius: 5px;
   cursor: pointer;
   opacity: 0;
-  transition:
-    opacity 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .markdown-body .code-copy {
+    transition:
+      opacity 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
 }
 
 .markdown-body .code-block:hover .code-copy,

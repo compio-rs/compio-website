@@ -17,6 +17,15 @@
 }
 
 @layer base {
+  /* The default 'all' keeps existing transitions running when motion-safe stops matching. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-property: none;
+    }
+  }
+
   :root {
     @apply bg-white;
     --font-heading: "Space Grotesk", system-ui, sans-serif;

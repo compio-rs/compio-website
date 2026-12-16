@@ -1,6 +1,6 @@
 import { Icon } from '@iconify/react'
 import cx from 'classix'
-import { type MotionProps, motion, useReducedMotion } from 'framer-motion'
+import { motion, type Transition, useAnimationControls } from 'framer-motion'
 import {
   type CSSProperties,
   type MouseEvent,
@@ -13,6 +13,7 @@ import {
 import { Link } from 'react-router-dom'
 import { type CardContributor, profileDirectory } from '@/util/contributor'
 import { focusRing } from '@/util/focus-ring'
+import { instant, useReducedMotion } from '@/util/motion'
 import size from '../../../contributors/card-size.json'
 
 const month = new Intl.DateTimeFormat('en', {
@@ -25,14 +26,12 @@ const { width: cardWidth, ratioWidth, ratioHeight, view } = size
 const cardHeight = Math.round((cardWidth * ratioHeight) / ratioWidth)
 const cardAspectRatio = `${ratioWidth} / ${ratioHeight}`
 
-const shuffleMotion: MotionProps = {
-  initial: { opacity: 0, x: '5%', y: 8, rotate: 3, scale: 0.98 },
-  animate: { opacity: 1, x: '0%', y: 0, rotate: 0, scale: 1 },
-  transition: {
-    duration: 0.36,
-    ease: [0.22, 1.24, 0.45, 1],
-    opacity: { duration: 0.18 },
-  },
+const shuffleFrom = { opacity: 0, x: '5%', y: 8, rotate: 3, scale: 0.98 }
+const shuffleTo = { opacity: 1, x: '0%', y: 0, rotate: 0, scale: 1 }
+const shuffle: Transition = {
+  duration: 0.36,
+  ease: [0.22, 1.24, 0.45, 1],
+  opacity: { duration: 0.18 },
 }
 
 const layers = 'pointer-events-none absolute inset-0'
@@ -161,12 +160,7 @@ function tilt({
   clientX,
   clientY,
 }: PointerEvent<CardSurface>) {
-  if (
-    !isPrimary ||
-    pointerType !== 'mouse' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-    return
+  if (!isPrimary || pointerType !== 'mouse') return
   const { left, top, width, height } = currentTarget.getBoundingClientRect()
   const x = (clientX - left) / width
   const y = (clientY - top) / height
@@ -227,6 +221,12 @@ export default function ContributorCard({
     login: person.login,
     shuffled: false,
   })
+  const entrance = useAnimationControls()
+  useEffect(() => {
+    if (display.shuffled) {
+      void entrance.start(shuffleTo, reduceMotion ? instant : undefined)
+    }
+  }, [display, entrance, reduceMotion])
   const [turn, setTurn] = useState(0)
   const back = turn % 360 !== 0
   useEffect(() => {
@@ -287,7 +287,7 @@ export default function ContributorCard({
   function moveDrag(event: PointerEvent<CardSurface>) {
     const start = drag.current
     if (!start) {
-      tilt(event)
+      if (!reduceMotion) tilt(event)
       return
     }
     if (start.id !== event.pointerId) return
@@ -295,6 +295,7 @@ export default function ContributorCard({
     const dy = event.clientY - start.y
     if (!didDrag.current && Math.hypot(dx, dy) < dragSlop) return
     didDrag.current = true
+    if (reduceMotion) return
     const target = event.currentTarget
     const angle = dragAngle(dx, start.width)
     const tiltScale = Math.min(1, (180 - Math.abs(angle)) / (180 - flipAngle))
@@ -449,7 +450,9 @@ export default function ContributorCard({
       {clickToJump ? (
         <motion.div
           key={person.login}
-          {...(display.shuffled && !reduceMotion ? shuffleMotion : undefined)}
+          initial={display.shuffled && !reduceMotion ? shuffleFrom : false}
+          animate={entrance}
+          transition={shuffle}
         >
           <Link
             {...surface}

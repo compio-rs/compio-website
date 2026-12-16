@@ -31,7 +31,7 @@ export default function Sidebar({
   const animate = expand ? 'expand' : isOpen ? 'open' : 'closed'
   const location = useLocation()
 
-  useEffect(() => setOpen(false), [location, setOpen])
+  useEffect(() => setOpen(false), [location, expand, setOpen])
 
   const closedX = from === 'left' ? '-100%' : '100%'
 
@@ -117,12 +117,21 @@ export default function Sidebar({
   )
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'auto'
+    if (!isOpen || expand) return
+
+    const { style } = document.body
+    const previous = ['overflow-x', 'overflow-y'].map(key => ({
+      key,
+      value: style.getPropertyValue(key),
+      priority: style.getPropertyPriority(key),
+    }))
+    style.overflow = 'hidden'
+    return () => {
+      for (const { key, value, priority } of previous) {
+        style.setProperty(key, value, priority)
+      }
     }
-  }, [isOpen])
+  }, [isOpen, expand])
 
   return (
     <>

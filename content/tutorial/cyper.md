@@ -55,4 +55,4 @@ Our integration test spins up `cyper_axum::serve(listener, router).with_graceful
 cargo test --locked --manifest-path examples/tutorial/ch13-cyper/Cargo.toml
 ```
 
-What if you need to use an existing third-party crate that expects `futures_util::io`, `tokio::io`, or even synchronous `std::io::{Read, Write}` streams? Let's wrap up the tutorial with Compio's compatibility adapters in [Ecosystem Compatibility](/tutorial/compat).
+What if you need to use an existing third-party crate that expects `futures_util::io`, `tokio::io`, or even synchronous `std::io::{Read, Write}` streams? Let's explore Compio's adapters in [Ecosystem Compatibility](/tutorial/compat).

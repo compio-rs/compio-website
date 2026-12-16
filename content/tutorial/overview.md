@@ -88,7 +88,7 @@ To showcase both asynchronous networking **and** true completion-based file I/O,
 | ---- | -------- | ----------------- |
 | **Getting Started** | Overview, Setup, Hello Compio | Set up Compio and read your first file asynchronously with `BufResult` |
 | **Building `mini-static`** | Buffers & I/O, TCP & Spawning, Framing, Shared State, Channels, Select & Shutdown, Multi-core, Async in Depth | Stream files over TCP, parse HTTP/1.1 with `Framed`, add an `Rc<RefCell<_>>` cache, stream access logs over [`flume`](https://crates.io/crates/flume/0.12.0), enforce timeouts & `ctrl_c` graceful shutdown, scale across cores, and explore proactor internals |
-| **Ecosystem & Interop** | TLS (HTTPS), Cyper & Axum, Compatibility | Upgrade to HTTPS with `compio-tls`, test & build HTTP apps with [`cyper`](https://crates.io/crates/cyper/0.10.0-beta.1) and [`cyper-axum`](https://crates.io/crates/cyper-axum/0.10.0-beta.1), and bridge `futures_util::io`, `tokio::io`, and `std::io` |
+| **Ecosystem & Interop** | TLS (HTTPS), Cyper & Axum, Compatibility, Winio | Upgrade to HTTPS, build HTTP apps with `cyper` and `cyper-axum`, bridge I/O traits, and build a [native GUI with Winio](/tutorial/winio) |
 
 ## Prerequisites
 

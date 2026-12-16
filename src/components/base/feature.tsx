@@ -23,7 +23,7 @@ export default function FeatureBlock({
         'md:col-span-6 gap-4',
         '2xl:col-span-3',
         'bg-blue-50/40 p-8 rounded-lg border border-blue-100/70 flex',
-        'transition-colors hover:bg-blue-50/70',
+        'motion-safe:transition-colors hover:bg-blue-50/70',
         'dark:border-night-border dark:bg-night-panel dark:hover:bg-night-inset',
       )}
     >

@@ -10,7 +10,7 @@ function Layout({ children }: { children?: React.ReactNode }) {
   return (
     <div
       className={cx(
-        'min-h-[100lvh] transition-colors flex flex-col',
+        'min-h-[100lvh] motion-safe:transition-colors flex flex-col',
         'text-neutral-800 font-sans antialiased dark:bg-night-page dark:text-night-primary',
         bg,
       )}

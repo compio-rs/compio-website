@@ -22,7 +22,7 @@ export default function LinkButton({
     <Link
       className={cx(
         'px-6 py-3 rounded-full flex items-center gap-2 font-medium',
-        'transition-colors',
+        'motion-safe:transition-colors',
         focusRing,
         className,
       )}

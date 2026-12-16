@@ -1,4 +1,7 @@
 import type { MotionProps, Variants } from 'framer-motion'
+import { instant } from '@/util/motion'
+
+const visible = { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
 
 export const fadeInItem: Variants = {
   hidden: {
@@ -6,11 +9,9 @@ export const fadeInItem: Variants = {
     y: 16,
     filter: 'blur(4px)',
   },
+  visible: { ...visible, transition: instant },
   show: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    filter: 'blur(0px)',
+    ...visible,
     transition: {
       type: 'spring',
       stiffness: 150,
@@ -18,6 +19,12 @@ export const fadeInItem: Variants = {
       mass: 1.2,
     },
   },
+}
+
+export const showImmediately: MotionProps = {
+  variants: fadeInItem,
+  initial: false,
+  animate: 'visible',
 }
 
 export const fadeInOnView: MotionProps = {

@@ -16,7 +16,7 @@ const active = ({ isActive }: { isActive: boolean }) =>
   )
 
 const iconAction = cx(
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-md text-xl transition-colors sm:size-7',
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-md text-xl motion-safe:transition-colors sm:size-7',
   'hover:bg-neutral-100 dark:hover:bg-night-inset',
   focusRing,
 )
@@ -110,7 +110,7 @@ export default function Nav() {
             'max-sm:border-t max-sm:border-neutral-200/70 max-sm:text-neutral-900 dark:max-sm:border-night-border dark:max-sm:bg-night-page dark:max-sm:text-night-primary',
             isHome ? 'max-sm:bg-home-surface' : 'max-sm:bg-white',
             'sm:flex-row sm:items-center sm:gap-4 sm:text-base',
-            '*:transition-colors hover:*:text-neutral-900 dark:hover:*:text-night-primary',
+            'motion-safe:*:transition-colors hover:*:text-neutral-900 dark:hover:*:text-night-primary',
           )}
         >
           <NavLink to='/tutorial' className={active}>

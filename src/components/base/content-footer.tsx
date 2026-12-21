@@ -20,7 +20,7 @@ export default function ContentFooter({
       className={cx(
         'flex max-sm:flex-col justify-between gap-4 mt-24',
         '*:flex *:flex-1 *:items-center *:gap-2 *:px-4 sm:*:px-8 *:py-4 *:rounded',
-        '*:transition-colors *:border-neutral-200 hover:*:border-blue-900 hover:*:text-blue-950',
+        'motion-safe:*:transition-colors *:border-neutral-200 hover:*:border-blue-900 hover:*:text-blue-950',
         '*:text-neutral-600',
         'dark:*:border-night-border dark:*:text-night-secondary',
         'dark:hover:*:border-blue-400 dark:hover:*:text-blue-300',

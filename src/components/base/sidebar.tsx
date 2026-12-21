@@ -2,6 +2,7 @@ import cx from 'classix'
 import { motion } from 'framer-motion'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { menuSpring, useVariant } from '@/util/motion'
 
 export type SidebarProps = {
   width?: string
@@ -28,7 +29,7 @@ export default function Sidebar({
   control,
 }: SidebarProps) {
   const [isOpen, setOpen] = control
-  const animate = expand ? 'expand' : isOpen ? 'open' : 'closed'
+  const state = useVariant(expand ? 'expand' : isOpen ? 'open' : 'closed')
   const location = useLocation()
 
   useEffect(() => setOpen(false), [location, expand, setOpen])
@@ -38,8 +39,7 @@ export default function Sidebar({
   const sidebar = (
     <motion.aside
       {...(expand || isOpen ? undefined : inertPanel)}
-      initial={false}
-      animate={animate}
+      {...state}
       style={
         expand
           ? undefined
@@ -71,11 +71,7 @@ export default function Sidebar({
           pointerEvents: 'auto',
         },
       }}
-      transition={{
-        type: 'spring',
-        damping: 60,
-        stiffness: 400,
-      }}
+      transition={menuSpring}
     >
       {children}
     </motion.aside>
@@ -83,7 +79,7 @@ export default function Sidebar({
 
   const backdrop = (
     <motion.div
-      initial={false}
+      {...state}
       className='fixed inset-x-0 bottom-0 z-20 bg-neutral-800/80 dark:bg-black/80'
       onClick={e => {
         setOpen(false)
@@ -95,7 +91,6 @@ export default function Sidebar({
         e.stopPropagation()
         e.preventDefault()
       }}
-      animate={animate}
       style={{
         top,
       }}

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { menuSpring, useVariant } from '@/util/motion'
 
 export interface MenuToggleProps {
   control: [boolean, (arg: boolean) => void]
@@ -10,31 +11,18 @@ export default function MenuToggle({
   width = '75vw',
 }: MenuToggleProps) {
   const [open, setOpen] = control
+  const state = useVariant(open ? 'open' : 'closed')
 
   return (
     <motion.button
-      className='group -ml-2 inline-flex size-11 shrink-0 items-center justify-center'
+      {...state}
+      className='group z-50 -ml-2 inline-flex size-11 shrink-0 items-center justify-center aria-expanded:text-white motion-safe:transition-colors'
       aria-expanded={open}
       aria-label={open ? 'Close documentation menu' : 'Open documentation menu'}
-      animate={open ? 'open' : 'closed'}
       onClick={() => setOpen(!open)}
       type='button'
-      transition={{
-        type: 'spring',
-        damping: 60,
-        stiffness: 400,
-      }}
-      variants={{
-        open: {
-          x: width,
-          color: 'white',
-          zIndex: 50,
-        },
-        closed: {
-          x: 0,
-          zIndex: 50,
-        },
-      }}
+      transition={menuSpring}
+      variants={{ open: { x: width }, closed: { x: 0 } }}
     >
       <svg
         aria-hidden='true'

@@ -2,7 +2,6 @@ import cx from 'classix'
 import {
   type MotionStyle,
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from 'framer-motion'
@@ -28,7 +27,8 @@ import {
   type Profile,
 } from '@/util/contributor'
 import { focusRing } from '@/util/focus-ring'
-import { fadeInOnView } from '@/util/motion/fade'
+import { useReducedMotion } from '@/util/motion'
+import { fadeInOnView, showImmediately } from '@/util/motion/fade'
 
 export { loadProfile as loader } from '@/util/contributor'
 
@@ -327,10 +327,11 @@ export default function ContributorProfile() {
   const packagesSection = useRef<HTMLElement>(null)
   const changelog = useRef<HTMLElement>(null)
   const wide = useMediaQuery('(min-width: 1280px)')
+  const reduceMotion = useReducedMotion()
   const { scrollY } = useScroll()
   const [revealFace, setRevealFace] = useState<'front' | 'back'>()
   useEffect(() => {
-    if (!wide) {
+    if (!wide || reduceMotion) {
       setRevealFace(undefined)
       return
     }
@@ -357,17 +358,10 @@ export default function ContributorProfile() {
       unsubscribe()
       window.removeEventListener('resize', update)
     }
-  }, [scrollY, wide])
-  const reduceMotion = useReducedMotion()
-  const enter = reduceMotion ? undefined : fadeInOnView
-  const dock = useTransform(scrollY, value =>
-    reduceMotion ? Number(value >= 144) : Math.min(1, Math.max(0, value / 360)),
-  )
-  const promptOpacity = useTransform(scrollY, value =>
-    reduceMotion
-      ? Number(value <= 0)
-      : Math.max(0, 1 - Math.max(0, value) / 64),
-  )
+  }, [scrollY, wide, reduceMotion])
+  const enter = reduceMotion ? showImmediately : fadeInOnView
+  const dock = useTransform(scrollY, [0, 360], [0, 1])
+  const promptOpacity = useTransform(scrollY, [0, 64], [1, 0])
   const promptVisibility = useTransform(promptOpacity, value =>
     value > 0 ? 'visible' : 'hidden',
   )
@@ -380,12 +374,10 @@ export default function ContributorProfile() {
         style={{ opacity: promptOpacity, visibility: promptVisibility }}
         onClick={() => {
           activitySection.current?.focus({ preventScroll: true })
-          activitySection.current?.scrollIntoView({
-            behavior: reduceMotion ? 'instant' : 'smooth',
-          })
+          activitySection.current?.scrollIntoView({ behavior: 'smooth' })
         }}
         className={cx(
-          'fixed inset-x-0 bottom-5 z-20 mx-auto hidden w-fit rounded-full border border-neutral-200 bg-white/95 px-4 py-2 text-sm text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-night-border dark:bg-night-panel/95 dark:text-night-primary dark:hover:bg-night-inset xl:block',
+          'fixed inset-x-0 bottom-5 z-20 mx-auto hidden w-fit rounded-full border border-neutral-200 bg-white/95 px-4 py-2 text-sm text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-night-border dark:bg-night-panel/95 dark:text-night-primary dark:hover:bg-night-inset motion-safe:xl:block',
           focusRing,
         )}
       >
@@ -401,7 +393,7 @@ export default function ContributorProfile() {
         />
         <div className='pointer-events-none xl:sticky xl:top-20 xl:z-10 xl:self-start xl:[container-type:inline-size]'>
           <motion.div
-            style={{ '--dock': dock } as MotionStyle}
+            style={{ '--dock': reduceMotion ? 1 : dock } as MotionStyle}
             className={cx(
               'xl:w-[var(--hero-width)] xl:[--card-actions-gap:clamp(1rem,calc(100svh_-_39rem),5rem)]',
               'xl:[--hero-width:max(112cqw,clamp(24rem,calc(160svh_-_32rem),44rem))] xl:[--profile-width:min(calc(100vw_-_2*var(--profile-inset)),var(--profile-max))]',
@@ -439,7 +431,7 @@ export default function ContributorProfile() {
             </FadeIn.Container>
           </motion.div>
         </div>
-        <div className='min-w-0 space-y-12 xl:pt-[calc(100svh+4rem)]'>
+        <div className='min-w-0 space-y-12 motion-safe:xl:pt-[calc(100svh+4rem)]'>
           {pullCount > 0 && (
             <motion.section
               {...enter}

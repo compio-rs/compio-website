@@ -1,6 +1,6 @@
 import { Icon } from '@iconify/react'
 import cx from 'classix'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { Link, useLoaderData } from 'react-router-dom'
 import Container from '@/components/base/container'
@@ -9,7 +9,8 @@ import ContributorCard from '@/components/contributors/card'
 import FadeIn from '@/components/motion/fade-in'
 import { type Collection, profileDirectory } from '@/util/contributor'
 import { focusRing } from '@/util/focus-ring'
-import { fadeInOnView } from '@/util/motion/fade'
+import { useReducedMotion } from '@/util/motion'
+import { fadeInOnView, showImmediately } from '@/util/motion/fade'
 import size from '../../../contributors/card-size.json'
 
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
@@ -24,7 +25,7 @@ const filter =
   'flex min-h-12 w-full items-center rounded-md border border-neutral-200 bg-neutral-50 dark:border-night-border dark:bg-night-panel'
 
 export default function Contributors() {
-  const enter = useReducedMotion() ? undefined : fadeInOnView
+  const enter = useReducedMotion() ? showImmediately : fadeInOnView
   const { people, repositories } = useLoaderData() as Collection
   const [query, setQuery] = useState('')
   const [repo, setRepo] = useState('')
